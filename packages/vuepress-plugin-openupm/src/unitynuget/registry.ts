@@ -1,7 +1,7 @@
 import { UNITYNUGET_REGISTRY_SNAPSHOT } from './registry-snapshot.js';
 
 export const UNITYNUGET_REGISTRY_URL =
-  'https://raw.githubusercontent.com/xoofx/UnityNuGet/master/registry.json';
+  'https://raw.githubusercontent.com/openupm/unitynuget-registry/main/registry.json';
 export const UNITYNUGET_REGISTRY_FETCH_TIMEOUT_MS = 10_000;
 
 export type UnityNuGetRegistryEntry = {

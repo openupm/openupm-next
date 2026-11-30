@@ -9,9 +9,9 @@ pageClass: page-nuget
 
 [Alexandre Mutel (xoofx)](xoofx) originally created the [UnityNuGet](https://github.com/xoofx/UnityNuGet) project, which is now maintained by [Borja Domínguez (bdovaz)](https://github.com/bdovaz). This service converts NuGet packages to UPM format. The UnityNuGet registry server handles the packaging of these NuGet packages in a consistent and automated way, using proper naming under the `org.nuget` scope.
 
-OpenUPM hosts a UnityNuGet server at [https://unitynuget-registry.openupm.com](https://unitynuget-registry.openupm.com). The service tracks the latest Docker release version and automatically deploys updates when a new version is released.
+OpenUPM hosts a UnityNuGet server at [https://unitynuget-registry.openupm.com](https://unitynuget-registry.openupm.com). The service tracks the latest UnityNuGet Docker release and syncs the package catalog from [openupm/unitynuget-registry](https://github.com/openupm/unitynuget-registry) about every 15 minutes.
 
-If you wish to update the tracked NuGet packages, please follow the instructions in the [UnityNuGet documentation](https://github.com/xoofx/UnityNuGet).
+If you wish to update the tracked NuGet packages, open a pull request against the [openupm/unitynuget-registry](https://github.com/openupm/unitynuget-registry) repository.
 
 ## Using Uplinked UnityNuGet
 
@@ -61,4 +61,4 @@ In general, we recommend using the uplink feature to take advantage of the CDN a
 
 ## List All UnityNuGet Packages
 
-You can browse the curated list of UnityNuGet packages on the [UnityNuGet GitHub repository](https://github.com/xoofx/UnityNuGet/blob/master/registry.json).
+You can browse the curated list of UnityNuGet packages on the [OpenUPM UnityNuGet registry repository](https://github.com/openupm/unitynuget-registry/blob/main/registry.json).

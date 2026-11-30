@@ -2,78 +2,82 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   string,
   { listed?: boolean; version?: string; [key: string]: unknown }
 > = {
+  "Acornima": {
+    "listed": true,
+    "version": "0.9.0"
+  },
   "AdysTech.CredentialManager": {
     "listed": true,
     "version": "2.3.0"
   },
   "Akka": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Analyzers": {
     "listed": true,
-    "version": "0.1.1",
+    "version": "0.3.3",
     "analyzer": true
   },
   "Akka.Cluster": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Cluster.Hosting": {
     "listed": true,
-    "version": "0.1.0"
+    "version": "1.5.74"
   },
   "Akka.Cluster.Sharding": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Cluster.Tools": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Coordination": {
     "listed": true,
-    "version": "1.4.4"
+    "version": "1.5.74"
   },
   "Akka.DependencyInjection": {
     "listed": true,
-    "version": "1.4.15"
+    "version": "1.5.74"
   },
   "Akka.Discovery": {
     "listed": true,
-    "version": "1.4.29"
+    "version": "1.5.74"
   },
   "Akka.DistributedData": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.DistributedData.LightningDB": {
     "listed": true,
-    "version": "1.5.0"
+    "version": "1.5.74"
   },
   "Akka.Hosting": {
     "listed": true,
-    "version": "0.1.0"
+    "version": "1.5.74"
   },
   "Akka.Persistence": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Persistence.Hosting": {
     "listed": true,
-    "version": "0.3.3"
+    "version": "1.5.74"
   },
   "Akka.Remote": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Akka.Remote.Hosting": {
     "listed": true,
-    "version": "0.1.0"
+    "version": "1.5.74"
   },
   "Akka.Streams": {
     "listed": true,
-    "version": "1.4.1"
+    "version": "1.5.74"
   },
   "Antlr4.Runtime.Standard": {
     "listed": true,
@@ -127,17 +131,30 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "1.1.4.3"
   },
+  "AWSSDK.CognitoIdentityProvider": {
+    "listed": true,
+    "version": "4.1.0"
+  },
   "AWSSDK.Core": {
     "listed": true,
-    "version": "4.0.0"
+    "version": "4.1.0"
+  },
+  "AWSSDK.Extensions.Numerics": {
+    "listed": true,
+    "version": "4.1.0"
   },
   "AWSSDK.S3": {
     "listed": true,
-    "version": "4.0.0"
+    "version": "4.1.0"
   },
   "AWSSDK.SecurityToken": {
     "listed": true,
-    "version": "4.0.0"
+    "version": "4.1.0"
+  },
+  "BannedApiAnalyzers.Unity": {
+    "listed": true,
+    "version": "1.0.0",
+    "analyzer": true
   },
   "Ben.Demystifier": {
     "listed": true,
@@ -395,6 +412,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "1.0.26"
   },
+  "DefaultEcs": {
+    "listed": true,
+    "version": "0.14.3"
+  },
   "Dev.ComradeVanti.Nothing": {
     "listed": true,
     "version": "1.0.0"
@@ -468,6 +489,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "version": "0.1.2",
     "analyzer": true
   },
+  "Esprima": {
+    "listed": true,
+    "version": "1.0.1246"
+  },
   "ExcelDataReader": {
     "listed": true,
     "version": "3.0.0",
@@ -525,6 +550,14 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "8.2.2"
   },
+  "FsCheck": {
+    "listed": true,
+    "version": "2.13.0"
+  },
+  "FSharp.Core": {
+    "listed": true,
+    "version": "4.3.1"
+  },
   "GeneticSharp": {
     "listed": true,
     "version": "[2.0.0,3.0.0)"
@@ -571,11 +604,11 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   },
   "Google.Apis.Drive.v3": {
     "listed": true,
-    "version": "1.35.1.1312"
+    "version": "1.73.0.4045"
   },
   "Google.Apis.Script.v1": {
     "listed": true,
-    "version": "1.35.1.1314"
+    "version": "1.74.0.3888"
   },
   "Google.Apis.Sheets.v4": {
     "listed": true,
@@ -681,7 +714,7 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   },
   "HtmlAgilityPack": {
     "listed": true,
-    "version": "1.5.3"
+    "version": "1.12.0"
   },
   "Humanizer.Core": {
     "listed": true,
@@ -729,6 +762,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "2.2.0"
   },
+  "Jint": {
+    "listed": true,
+    "version": "2.11.55"
+  },
   "JsonSubTypes": {
     "listed": true,
     "version": "1.4.0"
@@ -764,6 +801,15 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "LightningDB": {
     "listed": true,
     "version": "0.11.0"
+  },
+  "linq2db": {
+    "listed": true,
+    "version": "2.0.0"
+  },
+  "linq2db.Analyzers": {
+    "listed": true,
+    "version": "6.4.0",
+    "analyzer": true
   },
   "LiteDB": {
     "listed": true,
@@ -1010,6 +1056,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "9.0.0"
   },
+  "Microsoft.Extensions.Compliance.Redaction": {
+    "listed": true,
+    "version": "11.0.0"
+  },
   "Microsoft.Extensions.Configuration": {
     "listed": true,
     "version": "2.0.0"
@@ -1244,6 +1294,9 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "Microsoft.NETCore.Platforms": {
     "ignore": true
   },
+  "Microsoft.SourceLink.GitHub": {
+    "ignore": true
+  },
   "Microsoft.Unity.Analyzers": {
     "listed": true,
     "version": "1.7.0",
@@ -1264,7 +1317,7 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   },
   "MiniExcel": {
     "listed": true,
-    "version": "0.2.0"
+    "version": "1.41.4"
   },
   "ModelContextProtocol": {
     "listed": true,
@@ -1359,6 +1412,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "2.0.0"
   },
+  "MySqlConnector": {
+    "listed": true,
+    "version": "0.25.0"
+  },
   "NaCl.Net": {
     "listed": true,
     "version": "0.1.12"
@@ -1397,6 +1454,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "NLog": {
     "listed": true,
     "version": "4.5.0"
+  },
+  "NReco.Csv": {
+    "listed": true,
+    "version": "1.0.0"
   },
   "NSubstitute": {
     "listed": true,
@@ -1458,6 +1519,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "PcgRandom": {
     "listed": true,
     "version": "1.2.0"
+  },
+  "Pipelines.Sockets.Unofficial": {
+    "listed": true,
+    "version": "1.0.0"
   },
   "PlaceframeApiClient": {
     "listed": true,
@@ -1575,6 +1640,14 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "7.0.0"
   },
+  "Redis.OM": {
+    "listed": true,
+    "version": "0.1.0"
+  },
+  "RESPite": {
+    "listed": true,
+    "version": "3.0.0"
+  },
   "RestSharp": {
     "listed": true,
     "version": "106.0.0"
@@ -1636,11 +1709,11 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   },
   "Scriban": {
     "listed": true,
-    "version": "1.2.4"
+    "version": "7.2.2"
   },
   "Scrutor": {
     "listed": true,
-    "version": "3.0.1"
+    "version": "7.0.0"
   },
   "Semver": {
     "listed": true,
@@ -1787,10 +1860,6 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "version": "8.30.0.37606",
     "analyzer": true
   },
-  "SourceCraftCommunity.SimplifiedCSharp": {
-    "listed": true,
-    "version": "1.1.0"
-  },
   "SourceGear.sqlite3": {
     "listed": true,
     "version": "3.50.3"
@@ -1798,6 +1867,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "Sovran.NET": {
     "listed": true,
     "version": "1.0.0"
+  },
+  "SQLite": {
+    "listed": true,
+    "version": "3.53.4"
   },
   "SQLitePCLRaw.bundle_e_sqlite3": {
     "listed": true,
@@ -1838,6 +1911,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "SshNet.Security.Cryptography": {
     "listed": true,
     "version": "1.3.0"
+  },
+  "StackExchange.Redis": {
+    "listed": true,
+    "version": "2.0.495"
   },
   "Stateless": {
     "listed": true,
@@ -1895,6 +1972,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "4.4.0"
   },
+  "System.Data.DataSetExtensions": {
+    "listed": true,
+    "version": "4.5.0"
+  },
   "System.Data.SqlClient": {
     "listed": true,
     "version": "4.4.0"
@@ -1907,6 +1988,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "4.5.0"
   },
+  "System.Diagnostics.PerformanceCounter": {
+    "listed": true,
+    "version": "4.5.0"
+  },
   "System.Drawing.Common": {
     "listed": true,
     "version": "4.5.0"
@@ -1914,6 +1999,10 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "System.Formats.Asn1": {
     "listed": true,
     "version": "5.0.0"
+  },
+  "System.Formats.Cbor": {
+    "listed": true,
+    "version": "7.0.0"
   },
   "System.IdentityModel.Tokens.Jwt": {
     "listed": true,
@@ -2119,10 +2208,18 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
     "listed": true,
     "version": "1.4.0"
   },
+  "Ulid": {
+    "listed": true,
+    "version": "0.1.0"
+  },
   "UniRxAnalyzer": {
     "listed": true,
     "version": "1.0.4.1",
     "analyzer": true
+  },
+  "UniTask": {
+    "listed": true,
+    "version": "2.0.14"
   },
   "UnitsNet": {
     "listed": true,
@@ -2139,6 +2236,11 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "Utf8StringInterpolation": {
     "listed": true,
     "version": "1.3.1"
+  },
+  "UTFAnalyzers": {
+    "listed": true,
+    "version": "1.0.0",
+    "analyzer": true
   },
   "Validation": {
     "listed": true,
@@ -2183,6 +2285,18 @@ export const UNITYNUGET_REGISTRY_SNAPSHOT: Record<
   "Websocketsharp.core": {
     "listed": true,
     "version": "1.0.0"
+  },
+  "Xapi.Client": {
+    "listed": true,
+    "version": "0.2.0"
+  },
+  "Xapi.Client.Outbox": {
+    "listed": true,
+    "version": "0.2.0"
+  },
+  "Xapi.Core": {
+    "listed": true,
+    "version": "0.2.0"
   },
   "XLParser": {
     "listed": true,
