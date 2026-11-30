@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const registryUrl =
-  'https://raw.githubusercontent.com/xoofx/UnityNuGet/master/registry.json';
+  'https://raw.githubusercontent.com/openupm/unitynuget-registry/main/registry.json';
 const outputPath = resolve('src/unitynuget/registry-snapshot.ts');
 
 const response = await fetch(registryUrl);

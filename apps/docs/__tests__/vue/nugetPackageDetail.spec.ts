@@ -95,10 +95,9 @@ describe("NuGet package detail UI", () => {
     expect(source).toContain("AdsenseDisplayForPackageDetail");
     expect(source).toContain("state.isUnavailable = true");
     expect(source).toContain("UnityNuGet package data is unavailable");
-    expect(source).toContain("not every merge to the");
-    expect(source).toContain("UnityNuGet main branch");
-    expect(source).toContain("request a release in the");
-    expect(source).toContain("within about 2");
+    expect(source).toContain("openupm/unitynuget-registry");
+    expect(source).toContain("about every 15 minutes");
+    expect(source).toContain("wait a few minutes and reload this page");
     expect(source).toContain("open an OpenUPM issue");
   });
 

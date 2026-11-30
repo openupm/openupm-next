@@ -197,14 +197,12 @@ watch(
                 OpenUPM registry uplink and cache.
               </p>
               <p>
-                OpenUPM's UnityNuGet service follows released UnityNuGet Docker images, not every merge to the
-                UnityNuGet main branch. If the package was merged but UnityNuGet has not published a new release yet,
-                please request a release in the
-                <a href="https://github.com/bdovaz/UnityNuGet/issues">UnityNuGet repository</a>.
+                OpenUPM's UnityNuGet service syncs the package catalog from the
+                <a href="https://github.com/openupm/unitynuget-registry">OpenUPM UnityNuGet registry</a>
+                about every 15 minutes. If the package was merged recently, wait a few minutes and reload this page.
               </p>
               <p>
-                If a new UnityNuGet Docker image was already released, OpenUPM usually catches up within about 2
-                hours. After that, please
+                If the package is still unavailable after that, please
                 <a href="https://github.com/openupm/openupm/issues">open an OpenUPM issue</a> for help.
               </p>
             </div>
