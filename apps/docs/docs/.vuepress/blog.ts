@@ -14,6 +14,17 @@ export const BLOG_RSS_PATH = "/blog/rss.xml";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    title: "The UnityNuGet Package Catalog Moves to OpenUPM",
+    slug: "unitynuget-catalog-moves-to-openupm",
+    featuredImage:
+      "/images/blog-covers/unitynuget-catalog-moves-to-openupm.png",
+    author: "Favo Yang",
+    date: "2026-11-30",
+    readingTime: "1 min read",
+    excerpt:
+      "The curated UnityNuGet package list now lives in openupm/unitynuget-registry. Package availability is unchanged, and new package requests go to the new repository.",
+  },
+  {
     title: "A New OpenUPM Status Page",
     slug: "openupm-status-page",
     featuredImage: "/images/blog-covers/openupm-status-page.png",
