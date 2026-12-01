@@ -18,7 +18,7 @@ OpenUPM requires packages to meet the following criteria:
 
 5. **Semantic Versioning:** The package should use [semantic versioning (semver)](https://semver.org/). For example, `1.1.0`, `1.1.1-preview`, `v1.1.2`. You can create Git tags using the [GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release) feature or automate the process using [GitHub actions](/blog/how-to-maintain-upm-package-part-2-f352fbf5f87c/). The version parsed from the Git tag must match the `version` field in the package's `package.json`.
 
-6. **Package Size:** The package size should be under 512MB due to limited resources. If OpenUPM receives more funding in the future, we may increase this limit.
+6. **Package Size:** The package size should be under 512MB due to limited resources. If OpenUPM receives more funding in the future, we may increase this limit. This limit applies to a single version; the total storage of all published versions is covered by the [Package Storage Limits](#package-storage-limits) below.
 
 7.  **Legal Compliance:** The package must conform to local laws and regulations, ensuring that it does not promote hate speech, discrimination, or any harmful content. Additionally, it should not infringe upon intellectual property rights or violate any copyrights, trademarks, or patents.
 
@@ -47,6 +47,21 @@ OpenUPM requires packages to meet the following criteria:
 By adhering to these guidelines, package maintainers can contribute to a thriving ecosystem of Unity packages on OpenUPM, benefiting developers and users alike. Packages that do not meet these criteria will be rejected or removed from the OpenUPM platform.
 
 If you are submitting a package because Unity cannot resolve it from a scoped registry, first verify the project setup with [Unity Scoped Registry Troubleshooting](./scoped-registry-troubleshooting.md). That page covers the registry URL, scope matching, UnityNuGet packages, and private registry overlap.
+
+## Package Storage Limits
+
+OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files.
+
+When a package goes over the budget, OpenUPM retires versions until it fits again, in this order:
+
+1. The oldest pre-release versions first, such as `-preview`, `-canary`, `-exp`, and `-nightly`.
+2. The oldest final releases, while always keeping the 10 newest final releases.
+
+Whatever the budget says, the 5 newest versions are never retired. A retired version disappears from the registry, so a project that pins it can no longer install it.
+
+Storage is measured once a week. A package that exceeds the budget gets a grace date 30 days after it first appears in the over-budget list, and no version is retired before that date. After the grace date, the rule applies continuously. If a package genuinely needs more than 5 GB, open an issue and explain why; we review these case by case.
+
+Retiring old versions under this policy is automatic and does not need a request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
 
 ## Repository Folder Structures
 
