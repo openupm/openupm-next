@@ -28,6 +28,8 @@ If you have a valid reason for unpublishing a version, please delete the related
 
 If you delete or replace published Git tags on your GitHub repository without notifying us, these changes will not affect the content already published on OpenUPM.
 
+Retiring old versions under the [package storage limits](./adding-upm-package.md#package-storage-limits) is automatic and does not need a request. This section only covers versions that must be removed for the reasons above.
+
 ## Renaming a Package
 
 To rename a published package, please follow these steps:

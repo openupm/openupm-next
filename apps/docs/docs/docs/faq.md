@@ -24,6 +24,10 @@ While package deprecation is a feature of NPM, it is not implemented by the Unit
 
 The package unpublish policy has been broken down into the version unpublish policy and the package unpublish policy. You can read more about this in the [Modifying UPM Package](./modifying-upm-package.md) documentation.
 
+**Q: Is there a limit on how much storage my package can use?**
+
+Each package may use up to 5 GB in total across all its published versions. A package over the budget retires its oldest pre-release versions first, then its oldest final releases, while always keeping the 10 newest final releases and the 5 newest versions overall. Retired versions can no longer be installed. See [Package Storage Limits](./adding-upm-package.md#package-storage-limits).
+
 **Q: Should I use a specific scope like `com.foo.bar` or a broader scope like `com.foo` when installing a package?**
 
 The OpenUPM website and openupm-cli use specific scopes like `com.foo.bar` when installing packages. This approach is taken because we don't assume that all packages under the same scope are hosted on OpenUPM. As a user, you have the choice to use a broader scope like `com.foo` if you have more than one package under the same scope. This can result in faster network access when resolving packages from the registry.
