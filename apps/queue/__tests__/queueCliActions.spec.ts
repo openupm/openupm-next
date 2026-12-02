@@ -20,9 +20,32 @@ const packageMetadataLocalExistsMock = vi.fn();
 const isReleasePublishedMock = vi.fn();
 const markReleasePublishedMock = vi.fn();
 const withReleaseMutationLockMock = vi.fn();
+const getLocalDataDirMock = vi.fn();
+const loadPackageMetadataLocalMock = vi.fn();
+const removeVersionsMock = vi.fn();
+const removePackageMock = vi.fn();
+const wouldTagBeRescannedMock = vi.fn();
+const redisHdelMock = vi.fn();
+const redisDelMock = vi.fn();
 
 vi.mock('@openupm/local-data', () => ({
   packageMetadataLocalExists: packageMetadataLocalExistsMock,
+  getLocalDataDir: getLocalDataDirMock,
+  loadPackageMetadataLocal: loadPackageMetadataLocalMock,
+}));
+
+vi.mock('../src/utils/registryRemoval.js', () => ({
+  chunk: (items: unknown[], size: number) => {
+    const result: unknown[][] = [];
+    for (let index = 0; index < items.length; index += size) {
+      result.push(items.slice(index, index + size));
+    }
+    return result;
+  },
+  createDefaultTransport: vi.fn(() => ({})),
+  removeVersions: removeVersionsMock,
+  removePackage: removePackageMock,
+  wouldTagBeRescanned: wouldTagBeRescannedMock,
 }));
 
 vi.mock('../src/queues/core.js', () => ({
@@ -45,6 +68,8 @@ vi.mock('@openupm/server-common/build/redis.js', () => ({
     close: redisCloseMock,
     client: {
       scan: vi.fn(),
+      hdel: redisHdelMock,
+      del: redisDelMock,
     },
   },
 }));
@@ -479,6 +504,171 @@ describe('queue-cli destructive actions', () => {
 
     expect(markReleasePublishedMock).toHaveBeenCalledWith(release);
     expect(queueRemoveMock).not.toHaveBeenCalled();
+  });
+
+  it('package-version-remove is a dry run by default', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    getLocalDataDirMock.mockReturnValue('/data');
+    loadPackageMetadataLocalMock.mockResolvedValue({ gitTagIgnore: '' });
+    fetchOneMock.mockResolvedValue(null);
+    wouldTagBeRescannedMock.mockReturnValue(false);
+    removeVersionsMock.mockResolvedValue({
+      packageName: 'com.foo.bar',
+      dryRun: true,
+      requested: ['1.0.0'],
+      removed: [],
+      kept: ['1.1.0'],
+      batches: 0,
+      tarballsDeleted: 0,
+      tarballsAlreadyGone: 0,
+    });
+
+    await runQueueCli([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-version-remove',
+      'com.foo.bar',
+      '1.0.0',
+    ]);
+
+    expect(removeVersionsMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        packageName: 'com.foo.bar',
+        versions: ['1.0.0'],
+        dryRun: true,
+      }),
+    );
+    expect(redisHdelMock).not.toHaveBeenCalled();
+  });
+
+  it('package-version-remove refuses a tag that would be rebuilt', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    getLocalDataDirMock.mockReturnValue('/data');
+    loadPackageMetadataLocalMock.mockResolvedValue({ gitTagIgnore: '' });
+    fetchOneMock.mockResolvedValue({ tag: 'v1.0.0' });
+    wouldTagBeRescannedMock.mockReturnValue(true);
+
+    await expect(
+      runQueueCli([
+        'node',
+        'index.js',
+        'queue-cli',
+        'package-version-remove',
+        'com.foo.bar',
+        '1.0.0',
+      ]),
+    ).rejects.toThrow(/refusing/);
+    expect(removeVersionsMock).not.toHaveBeenCalled();
+  });
+
+  it('package-version-remove accepts --force for an intended rebuild', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    loadPackageMetadataLocalMock.mockResolvedValue({ gitTagIgnore: '' });
+    fetchOneMock.mockResolvedValue({ tag: 'v1.0.0' });
+    wouldTagBeRescannedMock.mockReturnValue(true);
+    removeVersionsMock.mockResolvedValue({
+      packageName: 'com.foo.bar',
+      dryRun: true,
+      requested: ['1.0.0'],
+      removed: [],
+      kept: ['1.1.0'],
+      batches: 0,
+      tarballsDeleted: 0,
+      tarballsAlreadyGone: 0,
+    });
+
+    await runQueueCli([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-version-remove',
+      'com.foo.bar',
+      '1.0.0',
+      '--force',
+    ]);
+
+    expect(removeVersionsMock).toHaveBeenCalled();
+    expect(getLocalDataDirMock).not.toHaveBeenCalled();
+  });
+
+  it('package-version-remove --apply clears release records', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    getLocalDataDirMock.mockReturnValue('/data');
+    loadPackageMetadataLocalMock.mockResolvedValue({ gitTagIgnore: '' });
+    fetchOneMock.mockResolvedValue(null);
+    wouldTagBeRescannedMock.mockReturnValue(false);
+    removeVersionsMock.mockImplementation(
+      async (params: { onBatchRemoved?: (v: string[]) => Promise<void> }) => {
+        if (params.onBatchRemoved) await params.onBatchRemoved(['1.0.0']);
+        return {
+          packageName: 'com.foo.bar',
+          dryRun: false,
+          requested: ['1.0.0'],
+          removed: ['1.0.0'],
+          kept: ['1.1.0'],
+          batches: 1,
+          tarballsDeleted: 1,
+          tarballsAlreadyGone: 0,
+        };
+      },
+    );
+    redisHdelMock.mockResolvedValue(1);
+
+    await runQueueCli([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-version-remove',
+      'com.foo.bar',
+      '1.0.0',
+      '--apply',
+    ]);
+
+    expect(redisHdelMock).toHaveBeenCalledWith('rel:com.foo.bar', '1.0.0');
+    expect(backfillRecentReleaseIndexesMock).toHaveBeenCalled();
+  });
+
+  it('package-remove refuses while the manifest exists', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    getLocalDataDirMock.mockReturnValue('/data');
+    loadPackageMetadataLocalMock.mockResolvedValue({ name: 'com.foo.bar' });
+
+    await expect(
+      runQueueCli([
+        'node',
+        'index.js',
+        'queue-cli',
+        'package-remove',
+        'com.foo.bar',
+      ]),
+    ).rejects.toThrow(/manifest/);
+    expect(removePackageMock).not.toHaveBeenCalled();
+  });
+
+  it('package-remove --apply clears release records once the package is gone', async () => {
+    const { runQueueCli } = await import('../src/queueCli.js');
+    getLocalDataDirMock.mockReturnValue('/data');
+    loadPackageMetadataLocalMock.mockResolvedValue(null);
+    removePackageMock.mockResolvedValue({
+      packageName: 'com.foo.bar',
+      dryRun: false,
+      versions: 3,
+      published: false,
+    });
+    redisDelMock.mockResolvedValue(1);
+
+    await runQueueCli([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-remove',
+      'com.foo.bar',
+      '--apply',
+    ]);
+
+    expect(redisDelMock).toHaveBeenCalledWith('rel:com.foo.bar');
+    expect(backfillRecentReleaseIndexesMock).toHaveBeenCalled();
   });
 
   it('release-show includes release metadata fields in json output', async () => {

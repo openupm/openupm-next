@@ -75,6 +75,10 @@ describe('parseQueueCliArgs', () => {
       rest: ['timeout'],
       output: 'json',
       limit: 10,
+      apply: false,
+      force: false,
+      batchSize: undefined,
+      skipMissing: false,
     });
   });
 
@@ -93,7 +97,77 @@ describe('parseQueueCliArgs', () => {
       rest: ['rel'],
       output: 'text',
       limit: undefined,
+      apply: false,
+      force: false,
+      batchSize: undefined,
+      skipMissing: false,
     });
+  });
+
+  it('parses removal flags', async () => {
+    const { parseQueueCliArgs } = await import('../src/queueCli.js');
+    const parsed = parseQueueCliArgs([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-version-remove',
+      'com.foo.bar',
+      '1.0.0',
+      '1.0.1',
+      '--apply',
+      '--force',
+      '--batch-size',
+      '25',
+    ]);
+
+    expect(parsed).toEqual({
+      command: 'package-version-remove',
+      rest: ['com.foo.bar', '1.0.0', '1.0.1'],
+      output: 'text',
+      limit: undefined,
+      apply: true,
+      force: true,
+      batchSize: 25,
+      skipMissing: false,
+    });
+  });
+
+  it('leaves removal in dry-run mode by default', async () => {
+    const { parseQueueCliArgs } = await import('../src/queueCli.js');
+    const parsed = parseQueueCliArgs([
+      'node',
+      'index.js',
+      'queue-cli',
+      'package-remove',
+      'com.foo.bar',
+    ]);
+
+    expect(parsed).toEqual({
+      command: 'package-remove',
+      rest: ['com.foo.bar'],
+      output: 'text',
+      limit: undefined,
+      apply: false,
+      force: false,
+      batchSize: undefined,
+      skipMissing: false,
+    });
+  });
+
+  it('rejects an out-of-range batch size', async () => {
+    const { parseQueueCliArgs } = await import('../src/queueCli.js');
+    expect(() =>
+      parseQueueCliArgs([
+        'node',
+        'index.js',
+        'queue-cli',
+        'package-version-remove',
+        'com.foo.bar',
+        '1.0.0',
+        '--batch-size',
+        '0',
+      ]),
+    ).toThrow(/batch-size/);
   });
 
   it('parses top-level help', async () => {
