@@ -98,6 +98,9 @@ min-version: Minimal version to build
 min-version-desc: "The minimum version to build from. For example: '1.0.2'"
 min-version-placeholder: leave empty to build all versions
 monthly-downloads: monthly downloads
+storage-used: storage used
+storage-rule: The package storage rule
+storage-versions: versions
 name: name
 name-at-version: name{'@'}version
 needles-package-installer: Needle's package installer
