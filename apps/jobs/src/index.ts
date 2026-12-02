@@ -12,6 +12,7 @@ import { fetchPackageExtraJob } from './jobs/fetchPackageExtra.js';
 import { fetchSiteInfoJob } from './jobs/fetchSiteInfo.js';
 import { updateRecentPackagesJob } from './jobs/updateRecentPackages.js';
 import { updateFeedsJob } from './jobs/updateFeeds.js';
+import { collectPackageStorageSizesJob } from './jobs/collectPackageStorageSizes.js';
 import {
   buildTrendsSnapshotBackfillJob,
   buildTrendsSnapshotJob,
@@ -124,6 +125,11 @@ function main(): void {
     '30 2 * * *',
     async () => await buildTrendsSnapshotJob(),
   );
+  scheduleJob(
+    'collectPackageStorageSizesJob',
+    '15 3 * * *',
+    async (jobLogger) => await collectPackageStorageSizesJob(jobLogger),
+  );
 }
 
 function parseFlag(args: string[], flag: string): boolean {
@@ -131,7 +137,7 @@ function parseFlag(args: string[], flag: string): boolean {
 }
 
 function parsePackageArgs(args: string[]): string[] {
-  return args.filter(arg => !arg.startsWith('-'));
+  return args.filter((arg) => !arg.startsWith('-'));
 }
 
 async function run(argv: string[] = process.argv): Promise<void> {
