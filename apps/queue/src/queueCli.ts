@@ -17,6 +17,17 @@ import { cleanupMissingPackageJobs } from './jobs/cleanupMissingPackage.js';
 import { isReleasePublished } from './utils/registry.js';
 import { markReleasePublished } from './utils/reconcilePublishedRelease.js';
 import { withReleaseMutationLock } from './utils/releaseMutationLock.js';
+import {
+  chunk,
+  createDefaultTransport,
+  removePackage,
+  removeVersions,
+  wouldTagBeRescanned,
+} from './utils/registryRemoval.js';
+import {
+  getLocalDataDir,
+  loadPackageMetadataLocal,
+} from '@openupm/local-data';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const config = configRaw as any;
@@ -28,6 +39,10 @@ interface QueueCliArgs {
   rest: string[];
   output: OutputMode;
   limit?: number;
+  apply: boolean;
+  force: boolean;
+  batchSize?: number;
+  skipMissing: boolean;
 }
 
 interface QueueCliHelpArgs {
@@ -107,11 +122,37 @@ function parseQueueCliArgs(argv: string[]): QueueCliArgs | QueueCliHelpArgs {
     }
     limit = value;
   }
+  const batchIndex = args.indexOf('--batch-size');
+  let batchSize: number | undefined;
+  if (batchIndex !== -1) {
+    const value = Number(args[batchIndex + 1]);
+    if (!Number.isInteger(value) || value < 1 || value > 1000) {
+      throw new Error('Usage: queue-cli ... [--batch-size <1-1000>]');
+    }
+    batchSize = value;
+  }
+  const apply = args.includes('--apply');
+  const force = args.includes('--force');
+  const skipMissing = args.includes('--skip-missing');
   const rest = args.filter((arg, index) => {
-    if (arg === '--json') return false;
+    if (
+      arg === '--json' ||
+      arg === '--apply' ||
+      arg === '--force' ||
+      arg === '--skip-missing' ||
+      arg === '--dry-run'
+    ) {
+      return false;
+    }
     if (
       limitIndex !== -1 &&
       (index === limitIndex || index === limitIndex + 1)
+    ) {
+      return false;
+    }
+    if (
+      batchIndex !== -1 &&
+      (index === batchIndex || index === batchIndex + 1)
     ) {
       return false;
     }
@@ -119,7 +160,16 @@ function parseQueueCliArgs(argv: string[]): QueueCliArgs | QueueCliHelpArgs {
   });
   const parsedCommand = rest.shift();
   if (!parsedCommand) throw new Error(getUsage());
-  return { command: parsedCommand, rest, output, limit };
+  return {
+    command: parsedCommand,
+    rest,
+    output,
+    limit,
+    apply,
+    force,
+    batchSize,
+    skipMissing,
+  };
 }
 
 function getUsage(): string {
@@ -176,6 +226,16 @@ function getUsage(): string {
     '    Clean failed pkg and rel jobs for packages removed from local data, plus',
     '    failed release records and deterministic rel jobs. Successful releases',
     '    stay.',
+    '',
+    '  package-version-remove <package> <version...> [--apply] [--force] [--skip-missing] [--batch-size n] [--json]',
+    '    Remove specific versions from the registry, delete their tarballs and',
+    '    drop their release records. Dry-run unless --apply is given. Refuses',
+    '    when the upstream tag would be rebuilt on the next scan unless --force.',
+    '',
+    '  package-remove <package> [--apply] [--force] [--json]',
+    '    Remove a whole package from the registry and drop its release records.',
+    '    Dry-run unless --apply is given. Refuses while the package manifest',
+    '    still exists unless --force, because the next scan would rebuild it.',
   ].join('\n');
 }
 
@@ -351,6 +411,44 @@ function getCommandUsage(topic: string | undefined): string {
         '',
         'Examples:',
         '  queue-cli cleanup-missing-packages --json',
+      ].join('\n');
+    case 'package-version-remove':
+      return [
+        'Usage: queue-cli package-version-remove <package> <version...> [--apply] [--force] [--skip-missing] [--batch-size n] [--json]',
+        '',
+        'Remove specific versions from the OpenUPM registry, delete their tarballs',
+        'and drop their release records. The package metadata is submitted in',
+        'batches (default 100 versions per request) and every batch is verified',
+        'before moving on. Tarballs are deleted one file at a time afterwards,',
+        'because the registry only removes package metadata on the batch update.',
+        '',
+        'Dry-run by default: it reports what would be removed and writes nothing.',
+        'Pass --apply to perform the removal. Requires OPENUPM_REGISTRY_TOKEN.',
+        '',
+        'Refuses when an upstream git tag would still be scanned and rebuilt on the',
+        'next package scan. Exclude it in the manifest, or pass --force when the',
+        'rebuild is intended. Pass --skip-missing to ignore versions that are',
+        'already gone, so a partially completed removal can be re-run.',
+        '',
+        'Examples:',
+        '  queue-cli package-version-remove com.foo.bar 1.0.0 1.0.1 --json',
+        '  queue-cli package-version-remove com.foo.bar 1.0.0 --apply --json',
+      ].join('\n');
+    case 'package-remove':
+      return [
+        'Usage: queue-cli package-remove <package> [--apply] [--force] [--json]',
+        '',
+        'Remove a whole package from the OpenUPM registry and drop its release',
+        'records. Dry-run by default; pass --apply to perform it. Requires',
+        'OPENUPM_REGISTRY_TOKEN with unpublish permission.',
+        '',
+        'Refuses while the package manifest still exists, because the next package',
+        'scan would recreate the package. Remove the manifest in a data pull',
+        'request first, or pass --force.',
+        '',
+        'Examples:',
+        '  queue-cli package-remove com.foo.bar --json',
+        '  queue-cli package-remove com.foo.bar --apply --json',
       ].join('\n');
     default:
       return getUsage();
@@ -879,6 +977,111 @@ async function packageRequeue(
   };
 }
 
+interface RegistryRemovalOptions {
+  apply: boolean;
+  force: boolean;
+  batchSize?: number;
+  skipMissing?: boolean;
+}
+
+async function packageVersionRemove(
+  packageName: string,
+  versions: string[],
+  options: RegistryRemovalOptions,
+): Promise<Record<string, unknown>> {
+  if (versions.length === 0) {
+    throw new Error(
+      'Usage: queue-cli package-version-remove <package> <version...> [--apply]',
+    );
+  }
+  if (!options.force) getLocalDataDir();
+  const manifest = options.force
+    ? null
+    : await loadPackageMetadataLocal(packageName);
+  const rebuildRisk: Array<{ version: string; tag: string }> = [];
+  for (const version of manifest ? versions : []) {
+    const release = await fetchOne(packageName, version);
+    const tag = release?.tag;
+    if (!tag) continue;
+    if (
+      wouldTagBeRescanned({
+        tag,
+        version,
+        gitTagPrefix: manifest?.gitTagPrefix,
+        gitTagIgnore: manifest?.gitTagIgnore,
+        minVersion: manifest?.minVersion,
+      })
+    ) {
+      rebuildRisk.push({ version, tag });
+    }
+  }
+  if (rebuildRisk.length > 0 && !options.force) {
+    throw new Error(
+      `refusing: these git tags are still scanned and would be rebuilt on the next package scan: ${rebuildRisk
+        .map((item) => `${item.version} (${item.tag})`)
+        .join(', ')}. Exclude them in the package manifest, or pass --force if a rebuild is intended.`,
+    );
+  }
+
+  const transport = createDefaultTransport();
+  let releaseRecordsRemoved = 0;
+  const dropReleaseRecords = async (removed: string[]): Promise<void> => {
+    for (const batch of chunk(removed, 500)) {
+      releaseRecordsRemoved += await redis.client!.hdel(
+        `rel:${packageName}`,
+        ...batch,
+      );
+    }
+  };
+
+  try {
+    const result = await removeVersions({
+      transport,
+      packageName,
+      versions,
+      batchSize: options.batchSize,
+      dryRun: !options.apply,
+      allowMissing: options.skipMissing === true,
+      onBatchRemoved: options.apply ? dropReleaseRecords : undefined,
+    });
+    return { ...result, rebuildRisk, releaseRecordsRemoved };
+  } finally {
+    if (options.apply && releaseRecordsRemoved > 0) {
+      await backfillRecentReleaseIndexes();
+    }
+  }
+}
+
+async function packageRemove(
+  packageName: string,
+  options: RegistryRemovalOptions,
+): Promise<Record<string, unknown>> {
+  if (!options.force) getLocalDataDir();
+  const manifest = options.force
+    ? null
+    : await loadPackageMetadataLocal(packageName);
+  if (manifest && !options.force) {
+    throw new Error(
+      `refusing: ${packageName} still has a package manifest, so the next package scan would recreate it. Remove the manifest in a data pull request first, or pass --force.`,
+    );
+  }
+
+  const transport = createDefaultTransport();
+  const result = await removePackage({
+    transport,
+    packageName,
+    dryRun: !options.apply,
+  });
+
+  let releaseRecordsRemoved = 0;
+  if (options.apply && !result.published) {
+    releaseRecordsRemoved = await redis.client!.del(`rel:${packageName}`);
+    await backfillRecentReleaseIndexes();
+  }
+
+  return { ...result, releaseRecordsRemoved };
+}
+
 function requireArgs(args: string[], count: number): void {
   if (args.length < count) throw new Error(getUsage());
 }
@@ -936,6 +1139,22 @@ export async function runQueueCli(
         break;
       case 'cleanup-missing-packages':
         result = await cleanupMissingPackageJobs();
+        break;
+      case 'package-version-remove':
+        requireArgs(args.rest, 2);
+        result = await packageVersionRemove(args.rest[0], args.rest.slice(1), {
+          apply: args.apply,
+          force: args.force,
+          batchSize: args.batchSize,
+          skipMissing: args.skipMissing,
+        });
+        break;
+      case 'package-remove':
+        requireArgs(args.rest, 1);
+        result = await packageRemove(args.rest[0], {
+          apply: args.apply,
+          force: args.force,
+        });
         break;
       default:
         throw new Error(getUsage());
