@@ -113,5 +113,12 @@
       enabled: true,
       healthcheckPingUrl: '',
     },
+    collectPackageStorageSizesJob: {
+      // Enabled by the deployment once the read-only registry storage mount
+      // exists; without it the job fails instead of reporting zero sizes.
+      enabled: false,
+      healthcheckPingUrl: '',
+      storageDir: '',
+    },
   },
 }
