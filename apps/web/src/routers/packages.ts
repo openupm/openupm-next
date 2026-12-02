@@ -9,6 +9,7 @@ import {
   ReleaseModel,
 } from '@openupm/types';
 import { fetchAll } from '@openupm/server-common/build/models/release.js';
+import { getPackageStorageSize } from '@openupm/server-common/build/models/packageStorage.js';
 
 import {
   getAggregatedExtraData,
@@ -67,6 +68,8 @@ export default function router(server: FastifyInstance): void {
       const readmeUpdatedAt = await getReadmeUpdatedAt(pkgName);
       // Get package scopes
       const scopes = await getScopes(pkgName);
+      // Get measured storage usage
+      const storage = await getPackageStorageSize(pkgName);
       // Return as JSON
       const data: PackageInfo = {
         invalidTags,
@@ -74,6 +77,7 @@ export default function router(server: FastifyInstance): void {
         readmeHtml,
         readmeUpdatedAt,
         scopes,
+        storage,
       };
       res.send(data);
     },

@@ -105,12 +105,20 @@ export const releaseFields: (keyof PackageRelease)[] = [
   'githubReleaseAssetMissingProbeCount',
 ];
 
+export interface PackageStorageInfo {
+  bytes: number;
+  versions: number;
+  prereleaseBytes: number;
+  updatedAt: number;
+}
+
 export interface PackageInfo {
   invalidTags: string[];
   releases: PackageRelease[];
   readmeHtml: string | null;
   readmeUpdatedAt: number | null;
   scopes: string[];
+  storage?: PackageStorageInfo | null;
 }
 
 export interface PackumentVersion {

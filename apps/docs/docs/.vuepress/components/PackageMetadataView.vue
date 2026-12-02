@@ -1,13 +1,28 @@
 <script setup lang="ts">
-import { capitalize } from 'lodash-es';
+import { capitalize } from "lodash-es";
 import escape from "escape-html";
-import { PropType, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { PropType, computed } from "vue";
+import { useI18n } from "vue-i18n";
 
-import { timeAgoFormat } from '@/utils';
-import { getPackageAliasNavLinks } from './package-metadata';
-import { getAvatarImageUrl, getContributorProfilePagePath, getGitHubPackageMetadataUrl, getPackageDetailPageUrl } from '@openupm/common/build/urls.js';
-import { DownloadsRange, PackageInfo, PackageMetadata, Packument } from "@openupm/types";
+import { timeAgoFormat } from "@/utils";
+import { getPackageAliasNavLinks } from "./package-metadata";
+import {
+  getAvatarImageUrl,
+  getContributorProfilePagePath,
+  getGitHubPackageMetadataUrl,
+  getPackageDetailPageUrl,
+} from "@openupm/common/build/urls.js";
+import {
+  formatStorage,
+  storageLevel as storageLevelForPercent,
+  storagePercent as storageUsedPercent,
+} from "./package-storage";
+import {
+  DownloadsRange,
+  PackageInfo,
+  PackageMetadata,
+  Packument,
+} from "@openupm/types";
 
 const { t } = useI18n();
 
@@ -30,20 +45,20 @@ const props = defineProps({
   },
   metadata: {
     type: Object as PropType<PackageMetadata>,
-    default: () => { },
+    default: () => {},
   },
   packageInfo: {
     type: Object as PropType<PackageInfo>,
-    default: () => { },
+    default: () => {},
   },
   packument: {
     type: Object as PropType<Packument>,
-    default: () => { },
+    default: () => {},
   },
   monthlyDownloads: {
     type: Object as PropType<DownloadsRange>,
-    default: () => { },
-  }
+    default: () => {},
+  },
 });
 
 const badgeVersionImageUrl = computed(() => {
@@ -53,7 +68,7 @@ const badgeVersionImageUrl = computed(() => {
 const badgeVersionHtml = computed(() => {
   const packageDetailPageUrl = getPackageDetailPageUrl(props.metadata.name);
   return `<a href="${escape(packageDetailPageUrl)}"><img src="${escape(
-    badgeVersionImageUrl.value
+    badgeVersionImageUrl.value,
   )}" /></a>`;
 });
 
@@ -63,13 +78,13 @@ const badgeVersionMarkdown = computed(() => {
 });
 
 const badgeDownloadsImageUrl = computed(() => {
-  return `https://img.shields.io/badge/dynamic/json?color=brightgreen&label=downloads&query=%24.downloads&suffix=%2Fmonth&url=https%3A%2F%2Fpackage.openupm.com%2Fdownloads%2Fpoint%2Flast-month%2F${props.metadata.name}`
+  return `https://img.shields.io/badge/dynamic/json?color=brightgreen&label=downloads&query=%24.downloads&suffix=%2Fmonth&url=https%3A%2F%2Fpackage.openupm.com%2Fdownloads%2Fpoint%2Flast-month%2F${props.metadata.name}`;
 });
 
 const badgeDownloadsHtml = computed(() => {
   const packageDetailPageUrl = getPackageDetailPageUrl(props.metadata.name);
   return `<a href="${escape(packageDetailPageUrl)}"><img src="${escape(
-    badgeDownloadsImageUrl.value
+    badgeDownloadsImageUrl.value,
   )}" /></a>`;
 });
 
@@ -106,18 +121,16 @@ const getContributorNavLink = function (
   const isGithubProfile = isGithubProfileUrl(profileUrl);
   return {
     external: Boolean(profileUrl && !isGithubProfile),
-    link: isGithubProfile || !profileUrl
-      ? getContributorProfilePagePath(githubUser)
-      : profileUrl,
+    link:
+      isGithubProfile || !profileUrl
+        ? getContributorProfilePagePath(githubUser)
+        : profileUrl,
     text: githubUser,
   };
 };
 
 const hunterNavLink = computed(() => {
-  return getContributorNavLink(
-    props.metadata.hunter,
-    props.metadata.hunterUrl,
-  );
+  return getContributorNavLink(props.metadata.hunter, props.metadata.hunterUrl);
 });
 
 const aliasNavLinks = computed(() => {
@@ -130,13 +143,37 @@ const isLoadingPackageSetup = computed(() => {
 
 const monthlyDownloadsCount = computed(() => {
   if (!props.monthlyDownloadsFetched) return "-";
-  return props.monthlyDownloads.downloads.reduce((acc, curr) => acc + curr.downloads, 0).toLocaleString();
+  return props.monthlyDownloads.downloads
+    .reduce((acc, curr) => acc + curr.downloads, 0)
+    .toLocaleString();
 });
 
 const monthlyDownloadsList = computed(() => {
-  if (props.monthlyDownloadsFetched && props.monthlyDownloads.downloads && props.monthlyDownloads.downloads.length)
-    return props.monthlyDownloads.downloads.map(item => item.downloads);
+  if (
+    props.monthlyDownloadsFetched &&
+    props.monthlyDownloads.downloads &&
+    props.monthlyDownloads.downloads.length
+  )
+    return props.monthlyDownloads.downloads.map((item) => item.downloads);
   return Array(30).fill(0);
+});
+
+const storageRuleUrl = "/docs/adding-upm-package.html#package-storage-limits";
+
+const storage = computed(() => props.packageInfo?.storage ?? null);
+const storageUsed = computed(() => formatStorage(storage.value?.bytes ?? 0));
+const storageLimit = "5 GB";
+const storagePercent = computed(() =>
+  storageUsedPercent(storage.value?.bytes ?? 0),
+);
+const storageLevel = computed(() =>
+  storageLevelForPercent(storagePercent.value),
+);
+const storageVersions = computed(() => {
+  if (!storage.value) return "";
+  const label =
+    storage.value.versions === 1 ? t("version") : t("storage-versions");
+  return `${storage.value.versions} ${label}`;
 });
 
 const ownerAvatarUrl = computed(() => {
@@ -144,10 +181,7 @@ const ownerAvatarUrl = computed(() => {
 });
 
 const ownerNavLink = computed(() => {
-  return getContributorNavLink(
-    props.metadata.owner,
-    props.metadata.ownerUrl,
-  );
+  return getContributorNavLink(props.metadata.owner, props.metadata.ownerUrl);
 });
 
 const parentOwnerAvatarUrl = computed(() => {
@@ -222,7 +256,7 @@ const version = computed(() => {
 const editLink = computed(() => {
   return {
     link: getGitHubPackageMetadataUrl(props.metadata.name),
-    text: t("edit-metadata")
+    text: t("edit-metadata"),
   };
 });
 
@@ -231,7 +265,8 @@ const trackingMode = computed(() => {
 });
 
 const trackingModeText = computed(() => {
-  if (trackingMode.value === "githubRelease") return t("tracking-mode-github-release-assets");
+  if (trackingMode.value === "githubRelease")
+    return t("tracking-mode-github-release-assets");
   return t("tracking-mode-git");
 });
 
@@ -242,13 +277,13 @@ const trackingModeTooltip = computed(() => {
       "The author builds the package",
       "and provides a prebuilt package",
       "tarball through GitHub Release",
-      "assets."
+      "assets.",
     ].join("\n");
   }
   return [
     trackingModeText.value,
     "OpenUPM tracks Git tag releases",
-    "and builds the package from source."
+    "and builds the package from source.",
   ].join("\n");
 });
 </script>
@@ -256,8 +291,14 @@ const trackingModeTooltip = computed(() => {
 <template>
   <div class="meta-section container">
     <div class="columns">
-      <PackageSetup :has-not-succeeded-build="hasNotSucceededBuild" :is-loading="isLoadingPackageSetup"
-        :metadata="metadata" :version="version || ''" :packument="packument" :scopes="scopes" />
+      <PackageSetup
+        :has-not-succeeded-build="hasNotSucceededBuild"
+        :is-loading="isLoadingPackageSetup"
+        :metadata="metadata"
+        :version="version || ''"
+        :packument="packument"
+        :scopes="scopes"
+      />
       <section class="col-12">
         <div class="metadata-title">{{ $capitalize($t("repository")) }}</div>
         <span class="repo-link">
@@ -269,12 +310,40 @@ const trackingModeTooltip = computed(() => {
         </div>
       </section>
       <section class="col-6 col-downloads">
-        <div class="metadata-title">{{ $capitalize($t("monthly-downloads")) }}</div>
+        <div class="metadata-title">
+          {{ $capitalize($t("monthly-downloads")) }}
+        </div>
         <span class="monthly-downloads-count">{{ monthlyDownloadsCount }}</span>
       </section>
       <section class="col-6 col-downloads">
         <div class="metadata-title"></div>
-        <Sparkline :data-points="monthlyDownloadsList" class="monthly-downloads-chart"></Sparkline>
+        <Sparkline
+          :data-points="monthlyDownloadsList"
+          class="monthly-downloads-chart"
+        ></Sparkline>
+      </section>
+      <section v-if="storage" class="col-12 col-storage">
+        <div class="metadata-title">
+          {{ $capitalize($t("storage-used")) }}
+          <a
+            class="storage-rule"
+            :href="storageRuleUrl"
+            :title="$t('storage-rule')"
+            target="_blank"
+            rel="noopener"
+          >
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+          </a>
+        </div>
+        <span>{{ storageUsed }} / {{ storageLimit }}</span>
+        <div class="storage-bar">
+          <span
+            class="storage-bar-fill"
+            :class="storageLevel"
+            :style="{ width: storagePercent + '%' }"
+          ></span>
+        </div>
+        <div class="storage-versions">{{ storageVersions }}</div>
       </section>
       <section class="col-6">
         <div class="metadata-title"><i class="fab fa-github"></i> Stars</div>
@@ -301,7 +370,10 @@ const trackingModeTooltip = computed(() => {
       </section>
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("tracking-mode")) }}</div>
-        <span class="tracking-mode tooltip tooltip-left" :data-tooltip="trackingModeTooltip">
+        <span
+          class="tracking-mode tooltip tooltip-left"
+          :data-tooltip="trackingModeTooltip"
+        >
           {{ trackingModeText }}
           <i class="fas fa-info-circle" aria-hidden="true"></i>
         </span>
@@ -316,48 +388,92 @@ const trackingModeTooltip = computed(() => {
       </section>
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("authors")) }}</div>
-        <a v-if="parentOwnerNavLink && parentOwnerNavLink.external && parentOwnerNavLink.link"
-          :href="parentOwnerNavLink.link" class="nav-link external">
+        <a
+          v-if="parentOwnerNavLink && parentOwnerNavLink.external && parentOwnerNavLink.link"
+          :href="parentOwnerNavLink.link"
+          class="nav-link external"
+        >
           <span class="chip">
-            <LazyImage v-if="parentOwnerAvatarUrl" :src="parentOwnerAvatarUrl" :alt="metadata.parentOwner"
-              class="avatar avatar-sm" />
+            <LazyImage
+              v-if="parentOwnerAvatarUrl"
+              :src="parentOwnerAvatarUrl"
+              :alt="metadata.parentOwner"
+              class="avatar avatar-sm"
+            />
             {{ parentOwnerNavLink.text }}
           </span>
         </a>
-        <RouterLink v-else-if="parentOwnerNavLink && parentOwnerNavLink.link" :to="parentOwnerNavLink.link"
-          class="nav-link">
+        <RouterLink
+          v-else-if="parentOwnerNavLink && parentOwnerNavLink.link"
+          :to="parentOwnerNavLink.link"
+          class="nav-link"
+        >
           <span class="chip">
-            <LazyImage v-if="parentOwnerAvatarUrl" :src="parentOwnerAvatarUrl" :alt="metadata.parentOwner"
-              class="avatar avatar-sm" />
+            <LazyImage
+              v-if="parentOwnerAvatarUrl"
+              :src="parentOwnerAvatarUrl"
+              :alt="metadata.parentOwner"
+              class="avatar avatar-sm"
+            />
             {{ parentOwnerNavLink.text }}
           </span>
         </RouterLink>
-        <a v-if="ownerNavLink && ownerNavLink.external && ownerNavLink.link" :href="ownerNavLink.link"
-          class="nav-link external">
+        <a
+          v-if="ownerNavLink && ownerNavLink.external && ownerNavLink.link"
+          :href="ownerNavLink.link"
+          class="nav-link external"
+        >
           <span class="chip">
-            <LazyImage :src="ownerAvatarUrl" :alt="metadata.owner" class="avatar avatar-sm" />
+            <LazyImage
+              :src="ownerAvatarUrl"
+              :alt="metadata.owner"
+              class="avatar avatar-sm"
+            />
             {{ ownerNavLink.text }}
           </span>
         </a>
-        <RouterLink v-else-if="ownerNavLink && ownerNavLink.link" :to="ownerNavLink.link" class="nav-link">
+        <RouterLink
+          v-else-if="ownerNavLink && ownerNavLink.link"
+          :to="ownerNavLink.link"
+          class="nav-link"
+        >
           <span class="chip">
-            <LazyImage :src="ownerAvatarUrl" :alt="metadata.owner" class="avatar avatar-sm" />
+            <LazyImage
+              :src="ownerAvatarUrl"
+              :alt="metadata.owner"
+              class="avatar avatar-sm"
+            />
             {{ ownerNavLink.text }}
           </span>
         </RouterLink>
       </section>
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("discovered-by")) }}</div>
-        <a v-if="hunterNavLink && hunterNavLink.external && hunterNavLink.link" :href="hunterNavLink.link"
-          class="nav-link external">
+        <a
+          v-if="hunterNavLink && hunterNavLink.external && hunterNavLink.link"
+          :href="hunterNavLink.link"
+          class="nav-link external"
+        >
           <span class="chip">
-            <LazyImage :src="hunterAvatarUrl" :alt="hunterNavLink.text" class="avatar avatar-sm" />
+            <LazyImage
+              :src="hunterAvatarUrl"
+              :alt="hunterNavLink.text"
+              class="avatar avatar-sm"
+            />
             {{ hunterNavLink.text }}
           </span>
         </a>
-        <RouterLink v-else-if="hunterNavLink && hunterNavLink.link" :to="hunterNavLink.link" class="nav-link">
+        <RouterLink
+          v-else-if="hunterNavLink && hunterNavLink.link"
+          :to="hunterNavLink.link"
+          class="nav-link"
+        >
           <span class="chip">
-            <LazyImage :src="hunterAvatarUrl" :alt="hunterNavLink.text" class="avatar avatar-sm" />
+            <LazyImage
+              :src="hunterAvatarUrl"
+              :alt="hunterNavLink.text"
+              class="avatar avatar-sm"
+            />
             {{ hunterNavLink.text }}
           </span>
         </RouterLink>
@@ -416,7 +532,7 @@ const trackingModeTooltip = computed(() => {
 </template>
 
 <style lang="scss" scoped>
-@use '@/styles/palette' as *;
+@use "@/styles/palette" as *;
 
 .package-detail .meta-section {
   font-size: $font-size-md;
@@ -433,7 +549,7 @@ const trackingModeTooltip = computed(() => {
     padding-bottom: 0.5rem;
     margin-bottom: 0.7rem;
 
-    >span {
+    > span {
       font-size: 0.85rem;
       font-weight: bold;
     }
@@ -444,6 +560,43 @@ const trackingModeTooltip = computed(() => {
       a {
         font-weight: bold;
       }
+    }
+  }
+
+  section.col-storage {
+    .storage-rule {
+      margin-left: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--c-text-lightest);
+    }
+
+    .storage-bar {
+      margin-top: 0.35rem;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--c-border);
+      overflow: hidden;
+    }
+
+    .storage-bar-fill {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: #2e7d32;
+
+      &.warn {
+        background: #f9a825;
+      }
+
+      &.over {
+        background: #c62828;
+      }
+    }
+
+    .storage-versions {
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--c-text-lightest);
     }
   }
 
