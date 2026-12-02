@@ -7,6 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     name: CI
+    services:
+      # Real registry for the removal e2e: the revision update and the
+      # tarball delete are separate calls, so mocks cannot prove the pair.
+      verdaccio:
+        image: verdaccio/verdaccio:6
+        ports:
+          - 4873:4873
     steps:
       - name: setup redis
         uses: shogo82148/actions-setup-redis@v1
@@ -36,6 +43,8 @@ jobs:
           command: npm ci
       - name: npm run test
         run: OPENUPM_DATA_PATH="${{ github.workspace }}/data" npm run test
+        env:
+          OPENUPM_E2E_REGISTRY: http://127.0.0.1:4873
 
   build-website-us:
     # ubuntu-latest: this job has no macOS-specific step, and GitHub-hosted
