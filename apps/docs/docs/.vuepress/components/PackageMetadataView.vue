@@ -532,15 +532,19 @@ const trackingModeTooltip = computed(() => {
       <section v-if="storage" class="col-12 col-storage">
         <div class="metadata-title">
           {{ $capitalize($t("storage-used")) }}
-          <a
-            class="storage-rule no-external-link-icon"
-            :href="storageRuleUrl"
-            :title="$t('storage-rule')"
-            target="_blank"
-            rel="noopener"
+          <span
+            class="storage-rule"
+            tabindex="0"
+            :aria-label="$t('storage-rule')"
           >
             <i class="fas fa-info-circle" aria-hidden="true"></i>
-          </a>
+            <span class="storage-tooltip">
+              {{ $t("storage-rule") }}
+              <a :href="storageRuleUrl" target="_blank" rel="noopener">
+                {{ $capitalize($t("storage-rule-link")) }}
+              </a>
+            </span>
+          </span>
         </div>
         <span>{{ storageUsed }} / {{ storageLimit }}</span>
         <div class="storage-bar">
@@ -675,10 +679,56 @@ const trackingModeTooltip = computed(() => {
   }
 
   section.col-storage {
+    position: relative;
+
     .storage-rule {
       margin-left: 0.25rem;
       font-size: 0.8rem;
       color: var(--c-text-lightest);
+      cursor: help;
+
+      .storage-tooltip {
+        display: none;
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        right: 0;
+        top: 1.4rem;
+        padding: 0.5rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: normal;
+        line-height: 1.4;
+        text-align: left;
+        white-space: normal;
+        color: var(--c-text);
+        background: var(--c-bg);
+        border: 1px solid var(--c-border);
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+        // Transparent bridge so the pointer can travel from the icon into
+        // the card without leaving the hover area.
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: -1.4rem;
+          height: 1.4rem;
+        }
+
+        a {
+          display: block;
+          margin-top: 0.35rem;
+          font-weight: bold;
+        }
+      }
+
+      &:hover .storage-tooltip,
+      &:focus .storage-tooltip,
+      &:focus-within .storage-tooltip {
+        display: block;
+      }
     }
 
     .storage-bar {
