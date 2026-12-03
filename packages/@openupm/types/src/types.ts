@@ -22,6 +22,8 @@ export interface PackageMetadataLocalBase {
   minVersion?: string;
   trackingMode: 'git' | 'githubRelease';
   githubReleaseAssetName?: string;
+  // Overrides the default 5 GB storage quota for this package.
+  storageQuotaGb?: number;
   // Misc
   excludedFromList?: boolean;
 }

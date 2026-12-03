@@ -19,6 +19,8 @@ export const PackageMetadataLocalBaseSchema = z.object({
   gitTagIgnore: z.string().optional(),
   minVersion: z.string().optional(),
   trackingMode: z.enum(['git', 'githubRelease']),
+  /** Overrides the default 5 GB storage quota for this package. */
+  storageQuotaGb: z.number().positive().finite().optional(),
   githubReleaseAssetName: z.string().optional(),
   excludedFromList: z.boolean().optional(),
 });
