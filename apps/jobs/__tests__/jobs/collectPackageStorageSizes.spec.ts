@@ -1,4 +1,5 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,6 +19,7 @@ import {
   collectPackageStorageSizesJob,
   getVersionFromFilename,
   parseStoragePath,
+  readUnpackedSize,
 } from '../../src/jobs/collectPackageStorageSizes.js';
 
 const tempDirs: string[] = [];
@@ -83,6 +85,23 @@ describe('getVersionFromFilename', () => {
   });
 });
 
+describe('readUnpackedSize', () => {
+  it('reads the decompressed size from the gzip footer', async () => {
+    const dir = makeStorageDir({});
+    const file = path.join(dir, 'sample.tgz');
+    const payload = Buffer.alloc(12000, 7);
+    writeFileSync(file, gzipSync(payload));
+    await expect(readUnpackedSize(file)).resolves.toBeGreaterThanOrEqual(
+      payload.length,
+    );
+  });
+
+  it('returns null for a file that is not a valid gzip archive', async () => {
+    const dir = makeStorageDir({ 'broken.tgz': 20 });
+    await expect(readUnpackedSize(path.join(dir, 'broken.tgz'))).resolves.toBeNull();
+  });
+});
+
 describe('aggregateStorageSizes', () => {
   it('sums bytes and separates pre-releases', () => {
     const sizes = aggregateStorageSizes([
@@ -90,21 +109,25 @@ describe('aggregateStorageSizes', () => {
         packageName: 'com.foo.bar',
         filename: 'com.foo.bar-1.0.0.tgz',
         size: 100,
+        unpackedSize: 300,
       },
       {
         packageName: 'com.foo.bar',
         filename: 'com.foo.bar-1.1.0.tgz',
         size: 200,
+        unpackedSize: 600,
       },
       {
         packageName: 'com.foo.bar',
         filename: 'com.foo.bar-1.2.0-canary.1.tgz',
         size: 300,
+        unpackedSize: 900,
       },
       {
         packageName: 'com.foo.baz',
         filename: 'com.foo.baz-0.1.0.tgz',
         size: 50,
+        unpackedSize: 150,
       },
     ]);
     expect(sizes['com.foo.bar']).toEqual({
@@ -112,12 +135,24 @@ describe('aggregateStorageSizes', () => {
       versions: 3,
       prereleaseBytes: 300,
       updatedAt: 0,
+      versionBytes: {
+        '1.0.0': 100,
+        '1.1.0': 200,
+        '1.2.0-canary.1': 300,
+      },
+      versionUnpackedBytes: {
+        '1.0.0': 300,
+        '1.1.0': 600,
+        '1.2.0-canary.1': 900,
+      },
     });
     expect(sizes['com.foo.baz']).toEqual({
       bytes: 50,
       versions: 1,
       prereleaseBytes: 0,
       updatedAt: 0,
+      versionBytes: { '0.1.0': 50 },
+      versionUnpackedBytes: { '0.1.0': 150 },
     });
   });
 
