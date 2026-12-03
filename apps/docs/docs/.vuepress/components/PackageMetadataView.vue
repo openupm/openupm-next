@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { capitalize } from "lodash-es";
 import escape from "escape-html";
-import { PropType, computed } from "vue";
+import { PropType, computed, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { timeAgoFormat } from "@/utils";
@@ -159,6 +159,20 @@ const monthlyDownloadsList = computed(() => {
 });
 
 const storageRuleUrl = "/docs/adding-upm-package.html#package-storage-limits";
+const activeTab = ref<"overview" | "publishing">("overview");
+// The layout mounts this component twice (desktop and mobile sub-page), so
+// the tab and panel ids must be unique per instance.
+const metaViewId = useId();
+const tabIdOverview = `meta-tab-overview-${metaViewId}`;
+const tabIdPublishing = `meta-tab-publishing-${metaViewId}`;
+const panelIdOverview = `meta-panel-overview-${metaViewId}`;
+const panelIdPublishing = `meta-panel-publishing-${metaViewId}`;
+watch(
+  () => props.metadata.name,
+  () => {
+    activeTab.value = "overview";
+  },
+);
 
 const storage = computed(() => props.packageInfo?.storage ?? null);
 const storageUsed = computed(() => formatStorage(storage.value?.bytes ?? 0));
@@ -299,6 +313,38 @@ const trackingModeTooltip = computed(() => {
         :packument="packument"
         :scopes="scopes"
       />
+      <div class="meta-tabs" role="tablist">
+        <button
+          type="button"
+          :id="tabIdOverview"
+          role="tab"
+          :aria-controls="panelIdOverview"
+          :aria-selected="activeTab === 'overview'"
+          :class="{ active: activeTab === 'overview' }"
+          @click="activeTab = 'overview'"
+        >
+          {{ $capitalize($t("overview")) }}
+        </button>
+        <button
+          type="button"
+          :id="tabIdPublishing"
+          role="tab"
+          :aria-controls="panelIdPublishing"
+          :aria-selected="activeTab === 'publishing'"
+          :class="{ active: activeTab === 'publishing' }"
+          @click="activeTab = 'publishing'"
+        >
+          <i class="fas fa-cog" aria-hidden="true"></i>
+          {{ $capitalize($t("publishing")) }}
+        </button>
+      </div>
+      <div
+        v-show="activeTab === 'overview'"
+        :id="panelIdOverview"
+        class="meta-panel"
+        role="tabpanel"
+        :aria-labelledby="tabIdOverview"
+      >
       <section class="col-12">
         <div class="metadata-title">{{ $capitalize($t("repository")) }}</div>
         <span class="repo-link">
@@ -322,29 +368,6 @@ const trackingModeTooltip = computed(() => {
           class="monthly-downloads-chart"
         ></Sparkline>
       </section>
-      <section v-if="storage" class="col-12 col-storage">
-        <div class="metadata-title">
-          {{ $capitalize($t("storage-used")) }}
-          <a
-            class="storage-rule"
-            :href="storageRuleUrl"
-            :title="$t('storage-rule')"
-            target="_blank"
-            rel="noopener"
-          >
-            <i class="fas fa-info-circle" aria-hidden="true"></i>
-          </a>
-        </div>
-        <span>{{ storageUsed }} / {{ storageLimit }}</span>
-        <div class="storage-bar">
-          <span
-            class="storage-bar-fill"
-            :class="storageLevel"
-            :style="{ width: storagePercent + '%' }"
-          ></span>
-        </div>
-        <div class="storage-versions">{{ storageVersions }}</div>
-      </section>
       <section class="col-6">
         <div class="metadata-title"><i class="fab fa-github"></i> Stars</div>
         <span>
@@ -367,24 +390,6 @@ const trackingModeTooltip = computed(() => {
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("license")) }}</div>
         <span>{{ metadata.licenseSpdxId || metadata.licenseName || "-" }}</span>
-      </section>
-      <section class="col-6">
-        <div class="metadata-title">{{ $capitalize($t("tracking-mode")) }}</div>
-        <span
-          class="tracking-mode tooltip tooltip-left"
-          :data-tooltip="trackingModeTooltip"
-        >
-          {{ trackingModeText }}
-          <i class="fas fa-info-circle" aria-hidden="true"></i>
-        </span>
-      </section>
-      <section v-if="aliasNavLinks.length" class="col-12">
-        <div class="metadata-title">Aliases</div>
-        <ul class="section-list alias-list">
-          <li v-for="aliasNavLink in aliasNavLinks" :key="aliasNavLink.text">
-            <AutoLink :item="aliasNavLink" />
-          </li>
-        </ul>
       </section>
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("authors")) }}</div>
@@ -447,7 +452,7 @@ const trackingModeTooltip = computed(() => {
           </span>
         </RouterLink>
       </section>
-      <section class="col-6">
+      <section class="col-12">
         <div class="metadata-title">{{ $capitalize($t("discovered-by")) }}</div>
         <a
           v-if="hunterNavLink && hunterNavLink.external && hunterNavLink.link"
@@ -478,6 +483,58 @@ const trackingModeTooltip = computed(() => {
           </span>
         </RouterLink>
         <span v-else>{{ metadata.hunter }}</span>
+      </section>
+      <section class="col-12">
+        <AutoLink :item="reportLink" />
+      </section>
+      <section v-if="aliasNavLinks.length" class="col-12">
+        <div class="metadata-title">Aliases</div>
+        <ul class="section-list alias-list">
+          <li v-for="aliasNavLink in aliasNavLinks" :key="aliasNavLink.text">
+            <AutoLink :item="aliasNavLink" />
+          </li>
+        </ul>
+      </section>
+      </div>
+      <div
+        v-show="activeTab === 'publishing'"
+        :id="panelIdPublishing"
+        class="meta-panel"
+        role="tabpanel"
+        :aria-labelledby="tabIdPublishing"
+      >
+      <section v-if="storage" class="col-12 col-storage">
+        <div class="metadata-title">
+          {{ $capitalize($t("storage-used")) }}
+          <a
+            class="storage-rule"
+            :href="storageRuleUrl"
+            :title="$t('storage-rule')"
+            target="_blank"
+            rel="noopener"
+          >
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+          </a>
+        </div>
+        <span>{{ storageUsed }} / {{ storageLimit }}</span>
+        <div class="storage-bar">
+          <span
+            class="storage-bar-fill"
+            :class="storageLevel"
+            :style="{ width: storagePercent + '%' }"
+          ></span>
+        </div>
+        <div class="storage-versions">{{ storageVersions }}</div>
+      </section>
+      <section class="col-12">
+        <div class="metadata-title">{{ $capitalize($t("tracking-mode")) }}</div>
+        <span
+          class="tracking-mode tooltip"
+          :data-tooltip="trackingModeTooltip"
+        >
+          {{ trackingModeText }}
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+        </span>
       </section>
       <section class="col-12">
         <div class="metadata-title">
@@ -521,11 +578,9 @@ const trackingModeTooltip = computed(() => {
         </div>
       </section>
       <section class="col-12">
-        <AutoLink :item="reportLink" />
-      </section>
-      <section class="col-12">
         <AutoLink :item="editLink" />
       </section>
+      </div>
     </div>
     <AdsenseDisplayForPackageDetail />
   </div>
@@ -537,6 +592,36 @@ const trackingModeTooltip = computed(() => {
 .package-detail .meta-section {
   font-size: $font-size-md;
   padding-left: 0.5rem;
+
+  .meta-tabs {
+    display: flex;
+    width: 100%;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--c-border);
+
+    button {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--c-text-lightest);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+
+      &.active {
+        color: var(--c-text);
+        border-bottom-color: $primary-color;
+      }
+    }
+  }
+
+  .meta-panel {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
 
   .metadata-title {
     margin-bottom: 0.5rem;
