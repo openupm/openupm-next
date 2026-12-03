@@ -540,7 +540,12 @@ const trackingModeTooltip = computed(() => {
             <i class="fas fa-info-circle" aria-hidden="true"></i>
             <span class="storage-tooltip">
               {{ $t("storage-rule") }}
-              <a :href="storageRuleUrl" target="_blank" rel="noopener">
+              <a
+                class="no-external-link-icon"
+                :href="storageRuleUrl"
+                target="_blank"
+                rel="noopener"
+              >
                 {{ $capitalize($t("storage-rule-link")) }}
               </a>
             </span>
