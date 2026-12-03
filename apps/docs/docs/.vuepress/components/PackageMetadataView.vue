@@ -13,9 +13,12 @@ import {
   getPackageDetailPageUrl,
 } from "@openupm/common/build/urls.js";
 import {
+  formatDate,
+  formatQuotaUsage,
   formatStorage,
   storageLevel as storageLevelForPercent,
   storagePercent as storageUsedPercent,
+  storageQuotaBytes,
 } from "./package-storage";
 import {
   DownloadsRange,
@@ -175,11 +178,35 @@ watch(
 );
 
 const storage = computed(() => props.packageInfo?.storage ?? null);
-const storageUsed = computed(() => formatStorage(storage.value?.bytes ?? 0));
-const storageLimit = "5 GB";
-const storagePercent = computed(() =>
-  storageUsedPercent(storage.value?.bytes ?? 0),
+const storageLimitBytes = computed(() =>
+  storageQuotaBytes(props.metadata?.storageQuotaGb),
 );
+const storageUsed = computed(() =>
+  formatQuotaUsage(storage.value?.bytes ?? 0, storageLimitBytes.value),
+);
+const storageLimit = computed(() => formatStorage(storageLimitBytes.value));
+const storagePercent = computed(() =>
+  storageUsedPercent(storage.value?.bytes ?? 0, storageLimitBytes.value),
+);
+const retirement = computed(() => props.packageInfo?.retirement ?? null);
+const retirementDate = computed(() =>
+  retirement.value ? formatDate(retirement.value.retireAfter) : "",
+);
+const retirementVersionCount = computed(
+  () => retirement.value?.package.versions.length ?? 0,
+);
+const retirementText = computed(() => {
+  if (!retirement.value) return "";
+  if (retirementVersionCount.value === 0) {
+    return t("retirement-exception");
+  }
+  return retirementVersionCount.value === 1
+    ? t("retirement-announced-one", { date: retirementDate.value })
+    : t("retirement-announced", {
+        count: retirementVersionCount.value,
+        date: retirementDate.value,
+      });
+});
 const storageLevel = computed(() =>
   storageLevelForPercent(storagePercent.value),
 );
@@ -560,6 +587,10 @@ const trackingModeTooltip = computed(() => {
           ></span>
         </div>
         <div class="storage-versions">{{ storageVersions }}</div>
+        <div v-if="retirement" class="storage-retirement">
+          <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+          {{ retirementText }}
+        </div>
       </section>
       <section class="col-12">
         <div class="metadata-title">{{ $capitalize($t("tracking-mode")) }}</div>
@@ -763,6 +794,12 @@ const trackingModeTooltip = computed(() => {
       margin-top: 0.25rem;
       font-size: 0.75rem;
       color: var(--c-text-lightest);
+    }
+
+    .storage-retirement {
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--c-brand);
     }
   }
 

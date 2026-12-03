@@ -197,6 +197,8 @@ export interface PackageVersionViewEntry {
   timeSince: string;
   source?: 'git' | 'githubRelease';
   signed?: boolean;
+  /** True when a frozen retirement announcement lists this version. */
+  retiring?: boolean;
 }
 
 export interface PackageDependency {

@@ -188,6 +188,11 @@ const packageVersion = computed(() => {
   else return null;
 });
 
+const retirement = computed(() => state.packageInfo?.retirement ?? null);
+const retiringVersions = computed(
+  () => new Set(retirement.value?.package.versions.map(x => x.version) ?? []),
+);
+
 const packageVersions = computed(() => {
   const versions = state.packument.versions || {};
   const times = state.packument.time;
@@ -202,6 +207,7 @@ const packageVersions = computed(() => {
       version: x,
       source: release?.source,
       signed: release?.signed,
+      retiring: retiringVersions.value.has(x),
     } as PackageVersionViewEntry;
   });
 });
@@ -276,6 +282,7 @@ const subPages = computed(() => {
       component: PackageVersionsView,
       props: {
         versions: packageVersions.value,
+        retireAfter: retirement.value?.retireAfter ?? null,
         isLoading: !state.__packumentFetched,
       }
     },

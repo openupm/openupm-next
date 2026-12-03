@@ -12,6 +12,10 @@ import {
   setAggregatedExtraData,
   setReadmeUpdatedAt,
 } from '@openupm/server-common/build/models/packageExtra.js';
+import {
+  buildStorageRetirementCycle,
+  saveStorageRetirementCycle,
+} from '@openupm/server-common/build/models/packageStorageRetirement.js';
 import { app } from '../../src/apiServer.js';
 
 const SAMPLE_PACKAGE_NAME = 'sample-package';
@@ -59,6 +63,7 @@ describe('packages', () => {
   afterEach(async () => {
     await redis.client!.del(getRedisKeyForRelease(SAMPLE_PACKAGE_NAME));
     await redis.client!.del(getRedisKeyForPackageExtra(SAMPLE_PACKAGE_NAME));
+    await redis.client!.del('sizes:retirement:current');
   });
 
   afterAll(async () => {
@@ -91,6 +96,39 @@ describe('packages', () => {
       signed: false,
     });
     expect(response.body.readmeUpdatedAt).toEqual(1767225600000);
+  });
+
+  it('/packages/:name attaches the frozen retirement announcement', async () => {
+    const cycle = buildStorageRetirementCycle({
+      id: '2026-12',
+      announcedAt: '2026-12-05T02:00:00.000Z',
+      retireAfter: '2027-01-04T02:00:00.000Z',
+      sizes: {
+        [SAMPLE_PACKAGE_NAME]: {
+          bytes: 6_000_000_000,
+          versions: 12,
+          prereleaseBytes: 0,
+          updatedAt: 0,
+          versionBytes: Object.fromEntries(
+            Array.from({ length: 12 }, (_, index) => [
+              `1.${index}.0`,
+              500_000_000,
+            ]),
+          ),
+        },
+      },
+    });
+    await saveStorageRetirementCycle(cycle);
+    const response = await request(app.server)
+      .get('/packages/' + SAMPLE_PACKAGE_NAME)
+      .set('Accept', 'application/json')
+      .expect(200);
+    expect(response.body.retirement.cycleId).toBe('2026-12');
+    expect(response.body.retirement.retireAfter).toBe(
+      '2027-01-04T02:00:00.000Z',
+    );
+    expect(response.body.retirement.package.name).toBe(SAMPLE_PACKAGE_NAME);
+    expect(response.body.retirement.package.versions.length).toBeGreaterThan(0);
   });
 
   it('/packages/:name should return 200 for package-not-exist', async () => {
