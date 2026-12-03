@@ -533,7 +533,7 @@ const trackingModeTooltip = computed(() => {
         <div class="metadata-title">
           {{ $capitalize($t("storage-used")) }}
           <a
-            class="storage-rule"
+            class="storage-rule no-external-link-icon"
             :href="storageRuleUrl"
             :title="$t('storage-rule')"
             target="_blank"
