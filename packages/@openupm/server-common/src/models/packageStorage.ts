@@ -7,6 +7,10 @@ export interface PackageStorageSize {
   versions: number;
   /** Bytes held by pre-release versions. */
   prereleaseBytes: number;
+  /** Tarball bytes per published version. */
+  versionBytes?: Record<string, number>;
+  /** Decompressed bytes per published version. */
+  versionUnpackedBytes?: Record<string, number>;
   /** Epoch milliseconds of the last scan. */
   updatedAt: number;
 }

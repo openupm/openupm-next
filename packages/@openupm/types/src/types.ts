@@ -110,6 +110,8 @@ export interface PackageStorageInfo {
   versions: number;
   prereleaseBytes: number;
   updatedAt: number;
+  versionBytes?: Record<string, number>;
+  versionUnpackedBytes?: Record<string, number>;
 }
 
 export interface PackageInfo {

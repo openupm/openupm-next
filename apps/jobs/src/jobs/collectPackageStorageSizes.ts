@@ -16,6 +16,37 @@ export interface StorageFile {
   packageName: string;
   filename: string;
   size: number;
+  /** Decompressed archive size from the gzip footer, when readable. */
+  unpackedSize?: number | null;
+}
+
+/**
+ * Read the decompressed size from the gzip footer. A tarball is a single gzip
+ * member, so the last four bytes hold the uncompressed length mod 2^32; this
+ * avoids decompressing every archive during a scan.
+ */
+export async function readUnpackedSize(
+  filePath: string,
+): Promise<number | null> {
+  let handle: Awaited<ReturnType<typeof fs.open>> | undefined;
+  try {
+    handle = await fs.open(filePath, 'r');
+    const { size } = await handle.stat();
+    if (size < 18) return null;
+    const magic = Buffer.alloc(2);
+    const magicRead = await handle.read(magic, 0, 2, 0);
+    if (magicRead.bytesRead !== 2) return null;
+    if (magic[0] !== 0x1f || magic[1] !== 0x8b) return null;
+    const buffer = Buffer.alloc(4);
+    const footerRead = await handle.read(buffer, 0, 4, size - 4);
+    if (footerRead.bytesRead !== 4) return null;
+    const value = buffer.readUInt32LE(0);
+    return value > 0 ? value : null;
+  } catch {
+    return null;
+  } finally {
+    await handle?.close();
+  }
 }
 
 /**
@@ -67,9 +98,15 @@ export function aggregateStorageSizes(
         versions: 0,
         prereleaseBytes: 0,
         updatedAt: 0,
+        versionBytes: {},
+        versionUnpackedBytes: {},
       });
     entry.bytes += file.size;
     entry.versions += 1;
+    entry.versionBytes![version] = file.size;
+    if (file.unpackedSize) {
+      entry.versionUnpackedBytes![version] = file.unpackedSize;
+    }
     // A hyphen only starts a pre-release after the version core; build
     // metadata such as 1.0.0+build-1 must not be counted as one.
     if (/^\d+\.\d+\.\d+-/.test(version)) entry.prereleaseBytes += file.size;
@@ -93,7 +130,10 @@ async function walk(root: string): Promise<StorageFile[]> {
         path.relative(root, absolute).split(path.sep).join('/'),
         stat.size,
       );
-      if (parsed) files.push(parsed);
+      if (parsed) {
+        parsed.unpackedSize = await readUnpackedSize(absolute);
+        files.push(parsed);
+      }
     }
   };
   await visit(root);

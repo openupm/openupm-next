@@ -183,6 +183,28 @@ const storagePercent = computed(() =>
 const storageLevel = computed(() =>
   storageLevelForPercent(storagePercent.value),
 );
+const shownVersionUnpacked = computed(() => {
+  const current = version.value;
+  const bytes = current
+    ? storage.value?.versionUnpackedBytes?.[current]
+    : undefined;
+  return typeof bytes === "number" ? formatStorage(bytes) : "";
+});
+
+const shownVersionSize = computed(() => {
+  const current = version.value;
+  const bytes = current ? storage.value?.versionBytes?.[current] : undefined;
+  if (typeof bytes !== "number") return "";
+  const packed = formatStorage(bytes);
+  return shownVersionUnpacked.value
+    ? `${packed} / ${shownVersionUnpacked.value}`
+    : packed;
+});
+
+const sizeLabel = computed(() =>
+  shownVersionUnpacked.value ? t("size-unpacked") : t("size"),
+);
+
 const storageVersions = computed(() => {
   if (!storage.value) return "";
   const label =
@@ -387,9 +409,13 @@ const trackingModeTooltip = computed(() => {
         <div class="metadata-title">{{ $capitalize($t("last-publish")) }}</div>
         <span>{{ publishedAt || "-" }}</span>
       </section>
-      <section class="col-6">
+      <section :class="shownVersionSize ? 'col-6' : 'col-12'">
         <div class="metadata-title">{{ $capitalize($t("license")) }}</div>
         <span>{{ metadata.licenseSpdxId || metadata.licenseName || "-" }}</span>
+      </section>
+      <section v-if="shownVersionSize" class="col-6">
+        <div class="metadata-title">{{ $capitalize(sizeLabel) }}</div>
+        <span>{{ shownVersionSize }}</span>
       </section>
       <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("authors")) }}</div>
@@ -452,7 +478,7 @@ const trackingModeTooltip = computed(() => {
           </span>
         </RouterLink>
       </section>
-      <section class="col-12">
+      <section class="col-6">
         <div class="metadata-title">{{ $capitalize($t("discovered-by")) }}</div>
         <a
           v-if="hunterNavLink && hunterNavLink.external && hunterNavLink.link"
@@ -484,9 +510,6 @@ const trackingModeTooltip = computed(() => {
         </RouterLink>
         <span v-else>{{ metadata.hunter }}</span>
       </section>
-      <section class="col-12">
-        <AutoLink :item="reportLink" />
-      </section>
       <section v-if="aliasNavLinks.length" class="col-12">
         <div class="metadata-title">Aliases</div>
         <ul class="section-list alias-list">
@@ -494,6 +517,9 @@ const trackingModeTooltip = computed(() => {
             <AutoLink :item="aliasNavLink" />
           </li>
         </ul>
+      </section>
+      <section class="col-12">
+        <AutoLink :item="reportLink" />
       </section>
       </div>
       <div
@@ -529,7 +555,7 @@ const trackingModeTooltip = computed(() => {
       <section class="col-12">
         <div class="metadata-title">{{ $capitalize($t("tracking-mode")) }}</div>
         <span
-          class="tracking-mode tooltip"
+          class="tracking-mode tooltip tooltip-left"
           :data-tooltip="trackingModeTooltip"
         >
           {{ trackingModeText }}

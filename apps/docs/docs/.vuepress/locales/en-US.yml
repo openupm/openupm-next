@@ -100,6 +100,8 @@ min-version-placeholder: leave empty to build all versions
 monthly-downloads: monthly downloads
 overview: overview
 publishing: publishing
+size: size
+size-unpacked: size / unpacked
 storage-used: storage used
 storage-rule: The package storage rule
 storage-versions: versions
