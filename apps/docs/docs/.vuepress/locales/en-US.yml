@@ -103,7 +103,8 @@ publishing: publishing
 size: size
 size-unpacked: size / unpacked
 storage-used: storage used
-storage-rule: The package storage rule
+storage-rule: Packages may use up to 5 GB of registry storage. Older versions are retired first.
+storage-rule-link: Storage limits
 storage-versions: versions
 name: name
 name-at-version: name{'@'}version
