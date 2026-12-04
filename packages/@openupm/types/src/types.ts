@@ -170,6 +170,8 @@ export interface PackageInfo {
     retireAfter: string;
     package: StorageRetirementPackage;
   } | null;
+  /** Retirements already run for this package, newest first. */
+  retirementHistory?: StorageRetirementHistoryEntry[];
 }
 
 export interface PackumentVersion {

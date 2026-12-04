@@ -593,7 +593,7 @@ const trackingModeTooltip = computed(() => {
           <AutoLink
             class="storage-retirement-link"
             :item="{
-              link: '/storage-retirements/',
+              link: '/packages/retirements/',
               text: $t('retirement-page-link'),
             }"
           />

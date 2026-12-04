@@ -141,11 +141,14 @@ export async function createStorageRetirementCycleJob(
     times[name] = await fetchVersionTimes(name);
   }
 
-  const announcedAt = now.toISOString();
+  // Truncate to the minute: the next run compares its own start against
+  // retireAfter, and a sub-second drift must not skip a whole month.
+  const announced = new Date(Math.floor(now.getTime() / 60_000) * 60_000);
+  const announcedAt = announced.toISOString();
   const cycle = buildStorageRetirementCycle({
-    id: cycleIdFor(now),
+    id: cycleIdFor(announced),
     announcedAt,
-    retireAfter: retireAfterFor(now),
+    retireAfter: retireAfterFor(announced),
     sizes: overQuota,
     quotas,
     times,

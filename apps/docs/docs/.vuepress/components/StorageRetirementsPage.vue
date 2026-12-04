@@ -102,9 +102,11 @@ onMounted(fetchRetirements);
               </tr>
             </thead>
             <tbody>
-              <tr v-for="entry in retiringPackages" :key="entry.name">
+              <tr v-for="(entry, index) in retiringPackages" :key="entry.name">
                 <td>
-                  <a :href="packageUrl(entry.name)">{{ entry.name }}</a>
+                  <AutoLink
+                    :item="{ link: packageUrl(entry.name), text: entry.name }"
+                  />
                 </td>
                 <td class="is-numeric">
                   {{ formatQuotaUsage(entry.totalBytes, entry.quotaBytes) }}
@@ -113,7 +115,7 @@ onMounted(fetchRetirements);
                   {{ formatQuotaUsage(entry.sizeAfterBytes, entry.quotaBytes) }}
                 </td>
                 <td class="is-numeric">
-                  {{ versionCount(entry) }}
+                  <a :href="'#retire-versions-' + index">{{ versionCount(entry) }}</a>
                   <span v-if="entry.exception" class="storage-retirements__flag">
                     still over quota
                   </span>
@@ -135,8 +137,9 @@ onMounted(fetchRetirements);
           </p>
           <ul>
             <li v-for="entry in exceptionPackages" :key="entry.name">
-              <a :href="packageUrl(entry.name)">{{ entry.name }}</a>
-              — {{ formatStorage(entry.totalBytes) }} against a
+              <AutoLink :item="{ link: packageUrl(entry.name), text: entry.name }" />
+              — {{ formatQuotaUsage(entry.sizeAfterBytes, entry.quotaBytes) }}
+              after retirement, against a
               {{ formatStorage(entry.quotaBytes) }} quota
             </li>
           </ul>
@@ -155,12 +158,16 @@ onMounted(fetchRetirements);
             </tr>
           </thead>
           <tbody>
-            <tr v-for="entry in history" :key="entry.cycleId + entry.name">
+            <tr v-for="(entry, index) in history" :key="entry.cycleId + entry.name">
               <td>{{ formatDate(entry.retiredAt) }}</td>
               <td>
-                <a :href="packageUrl(entry.name)">{{ entry.name }}</a>
+                <AutoLink
+                  :item="{ link: packageUrl(entry.name), text: entry.name }"
+                />
               </td>
-              <td class="is-numeric">{{ entry.versions.length }}</td>
+              <td class="is-numeric">
+                <a :href="'#retired-versions-' + index">{{ entry.versions.length }}</a>
+              </td>
               <td class="is-numeric">{{ formatStorage(entry.bytes) }}</td>
             </tr>
           </tbody>
@@ -169,6 +176,64 @@ onMounted(fetchRetirements);
           No retirement has run yet.
         </p>
       </section>
+
+      <Modal
+        v-for="(entry, index) in retiringPackages"
+        :id="'retire-versions-' + index"
+        :key="'modal-retire-' + entry.name"
+      >
+        <template #title>
+          {{ entry.name }} — {{ $t("retiring-versions-title") }}
+        </template>
+        <template #body>
+          <p class="storage-retirements__meta">
+            {{ $t("retire-on-date", { date: retireDate }) }}
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ $capitalize($t("version")) }}</th>
+                <th class="is-numeric">{{ $capitalize($t("size")) }}</th>
+                <th>{{ $capitalize($t("published-time")) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="version in entry.versions" :key="version.version">
+                <td class="storage-retirements__version">{{ version.version }}</td>
+                <td class="is-numeric">{{ formatStorage(version.bytes) }}</td>
+                <td>{{ formatDate(version.publishedAt) || "—" }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
+      </Modal>
+
+      <Modal
+        v-for="(entry, index) in history"
+        :id="'retired-versions-' + index"
+        :key="'modal-retired-' + entry.cycleId + entry.name"
+      >
+        <template #title>
+          {{ entry.name }} — {{ $t("retired-versions") }}
+        </template>
+        <template #body>
+          <p class="storage-retirements__meta">
+            {{ $t("retired-on-date", { date: formatDate(entry.retiredAt) }) }}
+          </p>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ $capitalize($t("version")) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="version in entry.versions" :key="version">
+                <td class="storage-retirements__version">{{ version }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
+      </Modal>
     </template>
   </main>
 </template>
@@ -212,6 +277,15 @@ onMounted(fetchRetirements);
 
   .is-numeric {
     text-align: right;
+  }
+
+  &__version {
+    font-family: var(--font-family-mono, monospace);
+  }
+
+  &__version-meta {
+    margin-left: 0.35rem;
+    color: var(--c-text-light);
   }
 
   &__flag {

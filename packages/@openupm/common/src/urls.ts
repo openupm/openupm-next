@@ -282,7 +282,10 @@ export const getNodeJsUrl = function (): string {
   return 'https://nodejs.org/en/download/';
 };
 
-const packageDetailRe = new RegExp('^/packages/([\\w.-]+)/$', 'i');
+const packageDetailRe = new RegExp(
+  '^/packages/(?!retirements/|topics/|add/)([\\w.-]+)/$',
+  'i',
+);
 
 /**
  * Test if path is package detail path.

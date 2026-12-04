@@ -159,6 +159,16 @@ describe('media urls', () => {
   });
 });
 
+describe('reserved package paths', () => {
+  it('does not treat the retirements page as a package', () => {
+    expect(isPackageDetailPath('/packages/retirements/')).toBe(false);
+    expect(parsePackageNameFromPackageDetailPath('/packages/retirements/')).toBe(
+      null,
+    );
+    expect(isPackageDetailPath('/packages/com.example.package/')).toBe(true);
+  });
+});
+
 describe('storage retirement url', () => {
   it('should point at the public announcements endpoint', () => {
     expect(getStorageRetirementsUrl()).toEqual(
