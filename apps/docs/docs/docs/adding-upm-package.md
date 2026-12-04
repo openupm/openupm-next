@@ -50,7 +50,7 @@ If you are submitting a package because Unity cannot resolve it from a scoped re
 
 ## Package Storage Limits
 
-OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files.
+OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files. A package that needs more can set `storageQuotaGb` in its metadata; the quota then replaces the 5 GB default for that package.
 
 When a package goes over the budget, OpenUPM retires versions until it fits again, in this order:
 
@@ -59,9 +59,9 @@ When a package goes over the budget, OpenUPM retires versions until it fits agai
 
 Whatever the budget says, the 5 newest versions are never retired. A retired version disappears from the registry, so a project that pins it can no longer install it.
 
-Storage is measured once a week. A package that exceeds the budget gets a grace date 30 days after it first appears in the over-budget list, and no version is retired before that date. After the grace date, the rule applies continuously. If a package genuinely needs more than 5 GB, open an issue and explain why; we review these case by case.
+The storage scan runs every day, and announcements are published on the 5th of each month. Every package over its budget is announced on the [storage retirements page](/storage-retirements/) with the number of versions that will go and the date they retire, 30 days after the announcement; each affected version is marked in the package's version list. Nothing retires before that date, and the announced list does not change while the grace period runs. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
 
-Retiring old versions under this policy is automatic and does not need a request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
+Versions announced on the storage retirements page retire automatically on their date and need no request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
 
 ## Repository Folder Structures
 

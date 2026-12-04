@@ -202,6 +202,14 @@ export const getPackageInfoUrl = function (name: string): string {
 };
 
 /**
+ * Get the public storage retirement announcements url.
+ * @returns storage retirements url
+ */
+export const getStorageRetirementsUrl = function (): string {
+  return urlJoin(getAPIBaseUrl(), 'storage', 'retirements');
+};
+
+/**
  * Get registry base url.
  * @returns registry base url
  */

@@ -13,6 +13,7 @@ import { fetchSiteInfoJob } from './jobs/fetchSiteInfo.js';
 import { updateRecentPackagesJob } from './jobs/updateRecentPackages.js';
 import { updateFeedsJob } from './jobs/updateFeeds.js';
 import { collectPackageStorageSizesJob } from './jobs/collectPackageStorageSizes.js';
+import { createStorageRetirementCycleJob } from './jobs/createStorageRetirementCycle.js';
 import {
   buildTrendsSnapshotBackfillJob,
   buildTrendsSnapshotJob,
@@ -130,6 +131,14 @@ function main(): void {
     '15 3 * * *',
     async (jobLogger) => await collectPackageStorageSizesJob(jobLogger),
   );
+  // Announce on the 5th at 10:00 Singapore time, after the monthly audit.
+  scheduleJob(
+    'createStorageRetirementCycleJob',
+    '0 2 5 * *',
+    async (jobLogger) => {
+      await createStorageRetirementCycleJob(jobLogger);
+    },
+  );
 }
 
 function parseFlag(args: string[], flag: string): boolean {
@@ -144,6 +153,11 @@ async function run(argv: string[] = process.argv): Promise<void> {
   const command = argv[2];
   if (command === 'trends-backfill') {
     await buildTrendsSnapshotBackfillJob();
+    return;
+  }
+  if (command === 'storage-retirement-cycle') {
+    const force = parseFlag(argv.slice(3), '--force');
+    await createStorageRetirementCycleJob(undefined, { force });
     return;
   }
   if (command === 'fetch-package-extra') {
@@ -164,7 +178,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const command = process.argv[2];
   void run()
     .then(() => {
-      if (command === 'trends-backfill' || command === 'fetch-package-extra')
+      if (
+        command === 'trends-backfill' ||
+        command === 'fetch-package-extra' ||
+        command === 'storage-retirement-cycle'
+      )
         process.exit(0);
     })
     .catch((err) => {

@@ -113,6 +113,12 @@
       enabled: true,
       healthcheckPingUrl: '',
     },
+    createStorageRetirementCycleJob: {
+      // Enabled by the deployment once the API reads the same Redis; without
+      // it the job publishes an announcement nobody can see.
+      enabled: false,
+      healthcheckPingUrl: '',
+    },
     collectPackageStorageSizesJob: {
       // Enabled by the deployment once the read-only registry storage mount
       // exists; without it the job fails instead of reporting zero sizes.

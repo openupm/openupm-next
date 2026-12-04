@@ -102,6 +102,13 @@ export async function saveStorageRetirementCycle(
   await client.set(REDIS_KEY_RETIREMENT, JSON.stringify(cycle));
 }
 
+/** Remove the current announcement, e.g. when nothing is over quota any more. */
+export async function clearStorageRetirementCycle(): Promise<void> {
+  const client = redis.client;
+  if (!client) throw new Error('redis client is not available');
+  await client.del(REDIS_KEY_RETIREMENT);
+}
+
 export async function getStorageRetirementCycle(): Promise<StorageRetirementCycle | null> {
   const client = redis.client;
   if (!client) return null;
