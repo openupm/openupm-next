@@ -32,12 +32,19 @@ const retiringPackages = computed(() =>
 const exceptionPackages = computed(() =>
   announcedPackages.value.filter((entry) => entry.exception),
 );
-const announcedDate = computed(() =>
-  cycle.value ? formatDate(cycle.value.announcedAt) : "",
-);
-const retireDate = computed(() =>
-  cycle.value ? formatDate(cycle.value.retireAfter) : "",
-);
+const announcedRange = computed(() => {
+  const dates = (retiringPackages.value.length
+    ? retiringPackages.value
+    : announcedPackages.value
+  )
+    .map((entry) => formatDate(entry.announcedAt))
+    .filter(Boolean)
+    .sort();
+  if (dates.length === 0) return "";
+  return dates[0] === dates[dates.length - 1]
+    ? dates[0]
+    : `${dates[0]} to ${dates[dates.length - 1]}`;
+});
 const reclaimable = computed(() =>
   formatStorage(cycle.value?.reclaimableBytes ?? 0),
 );
@@ -89,8 +96,8 @@ onMounted(fetchRetirements);
         <h2>Announced</h2>
         <template v-if="cycle && retiringPackages.length">
           <p class="storage-retirements__meta">
-            Announced {{ announcedDate }}. These versions retire on
-            {{ retireDate }}, together freeing {{ reclaimable }}.
+            Announced {{ announcedRange }}, together freeing {{ reclaimable }}
+            when every listed version retires.
           </p>
           <table class="table">
             <thead>
@@ -99,6 +106,7 @@ onMounted(fetchRetirements);
                 <th class="is-numeric">Now</th>
                 <th class="is-numeric">After</th>
                 <th class="is-numeric">Versions</th>
+                <th>Retires</th>
               </tr>
             </thead>
             <tbody>
@@ -120,6 +128,7 @@ onMounted(fetchRetirements);
                     still over quota
                   </span>
                 </td>
+                <td>{{ formatDate(entry.retireAfter) }}</td>
               </tr>
             </tbody>
           </table>
@@ -158,7 +167,7 @@ onMounted(fetchRetirements);
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(entry, index) in history" :key="entry.cycleId + entry.name">
+            <tr v-for="(entry, index) in history" :key="entry.cycleId + entry.name + index">
               <td>{{ formatDate(entry.retiredAt) }}</td>
               <td>
                 <AutoLink
@@ -187,7 +196,7 @@ onMounted(fetchRetirements);
         </template>
         <template #body>
           <p class="storage-retirements__meta">
-            {{ $t("retire-on-date", { date: retireDate }) }}
+            {{ $t("retire-on-date", { date: formatDate(entry.retireAfter) }) }}
           </p>
           <table class="table">
             <thead>
@@ -211,7 +220,7 @@ onMounted(fetchRetirements);
       <Modal
         v-for="(entry, index) in history"
         :id="'retired-versions-' + index"
-        :key="'modal-retired-' + entry.cycleId + entry.name"
+        :key="'modal-retired-' + entry.cycleId + entry.name + index"
       >
         <template #title>
           {{ entry.name }} — {{ $t("retired-versions") }}

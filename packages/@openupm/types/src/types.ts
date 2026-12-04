@@ -125,6 +125,10 @@ export interface StorageRetirementVersion {
 
 export interface StorageRetirementPackage {
   name: string;
+  /** ISO 8601 time this package's versions were announced. */
+  announcedAt: string;
+  /** ISO 8601 time this package's listed versions may be retired. */
+  retireAfter: string;
   quotaBytes: number;
   totalBytes: number;
   overBy: number;

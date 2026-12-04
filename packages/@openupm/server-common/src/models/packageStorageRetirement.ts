@@ -67,6 +67,8 @@ export function buildStorageRetirementCycle(input: {
     if (plan.overBy === 0) continue;
     packages.push({
       name,
+      announcedAt,
+      retireAfter,
       quotaBytes: plan.quotaBytes,
       totalBytes: plan.totalBytes,
       overBy: plan.overBy,

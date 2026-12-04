@@ -33,17 +33,18 @@ export function retireAfterFor(announcedAt: Date): string {
 }
 
 /**
- * Whether the current cycle may be replaced by a new one. A live cycle is a
- * commitment: it is not re-announced or overwritten while its grace runs.
+ * Announcements still inside their grace period. They keep their own dates and
+ * stay on the page until their retirement has run.
  */
-export function shouldCreateCycle(
+export function carryOverAnnouncements(
   current: StorageRetirementCycle | null,
   now: Date,
-): boolean {
-  if (!current) return true;
-  const retireAfter = Date.parse(current.retireAfter);
-  if (!Number.isFinite(retireAfter)) return true;
-  return retireAfter <= now.getTime();
+): StorageRetirementCycle['packages'] {
+  if (!current) return [];
+  return current.packages.filter((entry) => {
+    const retireAfter = Date.parse(entry.retireAfter);
+    return Number.isFinite(retireAfter) && retireAfter > now.getTime();
+  });
 }
 
 /**
@@ -88,8 +89,9 @@ async function readPackumentTimes(
  * Create the retirement cycle for this month.
  *
  * Reads the scanned sizes, the per-package quotas from metadata and the publish
- * times from the registry, then stores one frozen cycle. Skips when the
- * previous cycle is still inside its grace period.
+ * times from the registry, then stores one frozen cycle. Announcements still
+ * inside their grace period are carried over with their own dates instead of
+ * being re-cut.
  */
 export async function createStorageRetirementCycleJob(
   jobLogger = logger,
@@ -97,13 +99,10 @@ export async function createStorageRetirementCycleJob(
 ): Promise<StorageRetirementCycle | null> {
   const now = options.now ?? new Date();
   const current = await getStorageRetirementCycle();
-  if (!options.force && !shouldCreateCycle(current, now)) {
-    jobLogger.info(
-      { cycle: current?.id, retireAfter: current?.retireAfter },
-      'previous retirement cycle is still in its grace period; skipped',
-    );
-    return current;
-  }
+  const carried = options.force
+    ? []
+    : carryOverAnnouncements(current, now);
+  const carriedNames = new Set(carried.map((entry) => entry.name));
 
   const sizes = await getAllPackageStorageSizes();
   if (Object.keys(sizes).length === 0) {
@@ -117,6 +116,8 @@ export async function createStorageRetirementCycleJob(
   const overQuota: typeof sizes = {};
   for (const [name, size] of Object.entries(sizes)) {
     if (size.bytes <= 0) continue;
+    // Already announced with its own retirement date.
+    if (carriedNames.has(name)) continue;
     const metadata = await loadPackageMetadataLocal(name);
     const quotaGb = metadata?.storageQuotaGb;
     const quota = typeof quotaGb === 'number' && quotaGb > 0
@@ -127,13 +128,41 @@ export async function createStorageRetirementCycleJob(
   }
 
   if (Object.keys(overQuota).length === 0) {
-    if (current) {
-      // The previous announcement may have expired: never leave a stale
-      // retirement notice on the site once its cycle can be replaced.
-      await clearStorageRetirementCycle();
+    if (!current) {
+      jobLogger.info('no package is over its storage quota; nothing to announce');
+      return null;
     }
-    jobLogger.info('no package is over its storage quota; nothing to announce');
-    return null;
+    if (carried.length === 0) {
+      // Nothing is announced and nothing needs to be: never leave an expired
+      // notice on the site.
+      await clearStorageRetirementCycle();
+      jobLogger.info('no package is over its storage quota; cleared the notice');
+      return null;
+    }
+    if (carried.length < current.packages.length) {
+      // Drop the announcements whose retirement date has passed.
+      const pruned: StorageRetirementCycle = {
+        ...current,
+        packages: carried,
+        reclaimableBytes: carried.reduce(
+          (sum, entry) =>
+            sum +
+            entry.versions.reduce((bytes, version) => bytes + version.bytes, 0),
+          0,
+        ),
+      };
+      await saveStorageRetirementCycle(pruned);
+      jobLogger.info(
+        { carried: carried.length },
+        'pruned expired announcements; nothing new to announce',
+      );
+      return pruned;
+    }
+    jobLogger.info(
+      { carried: carried.length },
+      'no new package is over its storage quota; nothing to announce',
+    );
+    return current;
   }
 
   const times: Record<string, Record<string, string>> = {};
@@ -153,6 +182,18 @@ export async function createStorageRetirementCycleJob(
     quotas,
     times,
   });
+  if (carried.length > 0) {
+    // Keep earlier announcements with their own dates instead of re-cutting
+    // them, so a fixed monthly run never shifts a promise.
+    cycle.packages = [...carried, ...cycle.packages].sort(
+      (left, right) => right.overBy - left.overBy,
+    );
+    cycle.reclaimableBytes = cycle.packages.reduce(
+      (sum, entry) =>
+        sum + entry.versions.reduce((bytes, version) => bytes + version.bytes, 0),
+      0,
+    );
+  }
   await saveStorageRetirementCycle(cycle);
   jobLogger.info(
     {

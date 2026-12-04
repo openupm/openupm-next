@@ -94,8 +94,8 @@ export default function router(server: FastifyInstance): void {
           cycle && retirementPackage
             ? {
                 cycleId: cycle.id,
-                announcedAt: cycle.announcedAt,
-                retireAfter: cycle.retireAfter,
+                announcedAt: retirementPackage.announcedAt,
+                retireAfter: retirementPackage.retireAfter,
                 package: retirementPackage,
               }
             : null,
