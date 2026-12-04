@@ -101,7 +101,7 @@ describe('carryOverAnnouncements', () => {
     expect(carryOverAnnouncements(current, now)).toHaveLength(1);
   });
 
-  it('drops an announcement once its retirement date has passed', () => {
+  it('keeps an announcement after its date until it is retired', () => {
     const current = cycle('2027-01-04T02:00:00.000Z');
     current.packages = [
       {
@@ -117,8 +117,8 @@ describe('carryOverAnnouncements', () => {
       },
     ];
     expect(
-      carryOverAnnouncements(current, new Date('2027-01-04T02:00:00.000Z')),
-    ).toHaveLength(0);
+      carryOverAnnouncements(current, new Date('2027-03-01T00:00:00.000Z')),
+    ).toHaveLength(1);
   });
 
   it('has nothing to carry without a current cycle', () => {
@@ -132,25 +132,6 @@ describe('createStorageRetirementCycleJob', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     loadMetadataMock.mockResolvedValue(null);
-  });
-
-  it('clears an expired cycle when nothing is over quota', async () => {
-    getCycleMock.mockResolvedValue(cycle('2026-12-06T00:00:00.000Z'));
-    getAllSizesMock.mockResolvedValue({
-      'small.package': {
-        bytes: 1_000_000_000,
-        versions: 1,
-        prereleaseBytes: 0,
-        updatedAt: 0,
-        versionBytes: { '1.0.0': 1_000_000_000 },
-      },
-    });
-    const result = await createStorageRetirementCycleJob(logger, {
-      now: new Date('2027-01-05T00:00:00.000Z'),
-    });
-    expect(result).toBeNull();
-    expect(clearCycleMock).toHaveBeenCalledTimes(1);
-    expect(saveCycleMock).not.toHaveBeenCalled();
   });
 
   it('keeps a live announcement when nothing new is over quota', async () => {
@@ -242,30 +223,19 @@ describe('createStorageRetirementCycleJob', () => {
     expect(saveCycleMock).not.toHaveBeenCalled();
   });
 
-  it('prunes expired announcements while live ones stay', async () => {
+  it('keeps due announcements when nothing new is over quota', async () => {
     const current = cycle('2027-01-04T02:00:00.000Z');
     current.packages = [
       {
-        name: 'expired.package',
-        announcedAt: '2026-10-05T02:00:00.000Z',
-        retireAfter: '2026-11-04T02:00:00.000Z',
+        name: 'due.package',
+        announcedAt: '2026-12-05T02:00:00.000Z',
+        retireAfter: '2027-01-04T02:00:00.000Z',
         quotaBytes: 5_000_000_000,
         totalBytes: 6_000_000_000,
         overBy: 1_000_000_000,
         sizeAfterBytes: 5_000_000_000,
         exception: false,
         versions: [{ version: '1.0.0', bytes: 1_000_000_000, publishedAt: null }],
-      },
-      {
-        name: 'live.package',
-        announcedAt: '2026-12-05T02:00:00.000Z',
-        retireAfter: '2027-01-04T02:00:00.000Z',
-        quotaBytes: 5_000_000_000,
-        totalBytes: 6_500_000_000,
-        overBy: 1_500_000_000,
-        sizeAfterBytes: 5_000_000_000,
-        exception: false,
-        versions: [{ version: '2.0.0', bytes: 1_500_000_000, publishedAt: null }],
       },
     ];
     getCycleMock.mockResolvedValue(current);
@@ -279,13 +249,11 @@ describe('createStorageRetirementCycleJob', () => {
       },
     });
     const result = await createStorageRetirementCycleJob(logger, {
-      now: new Date('2027-01-03T00:00:00.000Z'),
+      now: new Date('2027-01-05T00:00:00.000Z'),
     });
-    expect(result?.packages.map((entry) => entry.name)).toEqual([
-      'live.package',
-    ]);
-    expect(result?.reclaimableBytes).toBe(1_500_000_000);
-    expect(saveCycleMock).toHaveBeenCalledTimes(1);
+    expect(result).toBe(current);
+    expect(clearCycleMock).not.toHaveBeenCalled();
+    expect(saveCycleMock).not.toHaveBeenCalled();
   });
 
   it('fails when package metadata is not mounted', async () => {

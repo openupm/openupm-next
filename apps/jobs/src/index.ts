@@ -131,10 +131,11 @@ function main(): void {
     '15 3 * * *',
     async (jobLogger) => await collectPackageStorageSizesJob(jobLogger),
   );
-  // Announce on the 5th at 10:00 Singapore time, after the monthly audit.
+  // Announce on the 5th at 12:00 Singapore time, after the 03:15 size scan that
+  // follows the 03:00 retirement run, so it reads post-retirement sizes.
   scheduleJob(
     'createStorageRetirementCycleJob',
-    '0 2 5 * *',
+    '0 4 5 * *',
     async (jobLogger) => {
       await createStorageRetirementCycleJob(jobLogger);
     },

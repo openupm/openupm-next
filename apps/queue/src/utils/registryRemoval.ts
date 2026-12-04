@@ -169,7 +169,9 @@ export function getTarballFilename(
     const filename = tarball.split('/').pop();
     if (filename) return filename;
   }
-  return `${packageName}-${version}.tgz`;
+  // Verdaccio stores a scoped package's tarballs without the scope prefix.
+  const basename = packageName.split('/').pop() ?? packageName;
+  return `${basename}-${version}.tgz`;
 }
 
 /**

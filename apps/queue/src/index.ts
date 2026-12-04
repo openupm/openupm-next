@@ -1,6 +1,7 @@
 import { CronJob } from 'cron';
 import configRaw from 'config';
 import { pingHealthcheck } from '@openupm/server-common/build/healthchecks.js';
+import redis from '@openupm/server-common/build/redis.js';
 import { createLogger } from '@openupm/server-common/build/log.js';
 
 import {
@@ -8,6 +9,7 @@ import {
   getPackageNamesFromArgs,
 } from './jobs/addBuildPackageJob.js';
 import { runQueueCli } from './queueCli.js';
+import { retireDueAnnouncements } from './jobs/retireDueAnnouncements.js';
 import { runQueueHealthcheck } from './queues/health.js';
 import { dispatch } from './queues/process.js';
 
@@ -21,6 +23,7 @@ type ParsedArgs =
   | { command: 'schedule'; jobName: string }
   | { command: 'queue-cli' }
   | { command: 'health'; queueNames: string[] }
+  | { command: 'retire-due'; apply: boolean }
   | { command: 'help' };
 
 function getUsage(): string {
@@ -46,12 +49,19 @@ function getUsage(): string {
     '  schedule add-build-package-job',
     '    Run the internal scheduler that periodically enqueues package scan jobs.',
     '',
+    '  schedule retire-due-announcements',
+    '    Run the internal scheduler that retires due storage announcements.',
+    '',
     '  queue-cli <command>',
     '    Run operator commands for queue/release inspection and repair.',
     '    Use "node build/index.js queue-cli --help" for details.',
     '',
     '  health [queue...]',
     '    Verify BullMQ/Redis access for one or more queues without mutating jobs.',
+    '',
+    '  retire-due [--apply]',
+    '    Retire the versions of storage announcements whose date has passed.',
+    '    Dry run unless --apply is passed.',
   ].join('\n');
 }
 
@@ -73,6 +83,10 @@ function parseArgs(argv: string[]): ParsedArgs {
     const all = args.includes('--all');
     const names = args.filter((x) => x !== '--all').slice(1);
     return { command, all, names };
+  }
+
+  if (command === 'retire-due') {
+    return { command: 'retire-due', apply: args.includes('--apply') };
   }
 
   if (command === 'schedule') {
@@ -128,6 +142,46 @@ function scheduleAddBuildPackageJob(): void {
   logger.info({ cronTime }, 'addBuildPackageJob schedule is running.');
 }
 
+function scheduleRetireDueAnnouncements(): void {
+  const jobConfig = config.schedules?.retireDueAnnouncements ?? {};
+  if (jobConfig.enabled === false) {
+    logger.info('retireDueAnnouncements schedule is disabled.');
+    return;
+  }
+
+  const cronTime = jobConfig.cronTime || '30 3 * * *';
+  new CronJob(
+    cronTime,
+    async () => {
+      const healthcheckPingUrl = jobConfig.healthcheckPingUrl;
+      logger.info('retireDueAnnouncements schedule starts.');
+      await pingHealthcheck(healthcheckPingUrl, 'start', logger);
+      try {
+        const result = await retireDueAnnouncements({
+          apply: jobConfig.apply === true,
+          jobLogger: logger,
+        });
+        if (result.failed.length > 0) {
+          await pingHealthcheck(healthcheckPingUrl, 'fail', logger);
+          logger.error(
+            { failed: result.failed.length, due: result.due.length },
+            'retireDueAnnouncements finished with failures',
+          );
+          return;
+        }
+        await pingHealthcheck(healthcheckPingUrl, 'success', logger);
+        logger.info('retireDueAnnouncements schedule ends.');
+      } catch (err) {
+        await pingHealthcheck(healthcheckPingUrl, 'fail', logger);
+        logger.error({ err }, 'retireDueAnnouncements schedule failed.');
+      }
+    },
+    null,
+    true,
+  );
+  logger.info({ cronTime }, 'retireDueAnnouncements schedule is running.');
+}
+
 async function main(): Promise<void> {
   const parsed = parseArgs(process.argv);
   if (parsed.command === 'help') {
@@ -141,10 +195,24 @@ async function main(): Promise<void> {
   }
 
   if (parsed.command === 'schedule') {
-    if (parsed.jobName !== 'add-build-package-job') {
+    if (parsed.jobName === 'add-build-package-job') {
+      scheduleAddBuildPackageJob();
+    } else if (parsed.jobName === 'retire-due-announcements') {
+      scheduleRetireDueAnnouncements();
+    } else {
       throw new Error(`Unknown schedule job: ${parsed.jobName}`);
     }
-    scheduleAddBuildPackageJob();
+    return;
+  }
+
+  if (parsed.command === 'retire-due') {
+    try {
+      const result = await retireDueAnnouncements({ apply: parsed.apply });
+      console.log(JSON.stringify(result, null, 2));
+      if (result.failed.length > 0) process.exitCode = 1;
+    } finally {
+      await redis.close();
+    }
     return;
   }
 

@@ -33,18 +33,17 @@ export function retireAfterFor(announcedAt: Date): string {
 }
 
 /**
- * Announcements still inside their grace period. They keep their own dates and
- * stay on the page until their retirement has run.
+ * Announcements that have not been retired yet. They keep their own dates and
+ * stay on the page until the retirement run removes them, so an announcement
+ * is never dropped just because its date has passed.
  */
 export function carryOverAnnouncements(
   current: StorageRetirementCycle | null,
   now: Date,
 ): StorageRetirementCycle['packages'] {
+  void now;
   if (!current) return [];
-  return current.packages.filter((entry) => {
-    const retireAfter = Date.parse(entry.retireAfter);
-    return Number.isFinite(retireAfter) && retireAfter > now.getTime();
-  });
+  return current.packages;
 }
 
 /**
@@ -132,35 +131,13 @@ export async function createStorageRetirementCycleJob(
       jobLogger.info('no package is over its storage quota; nothing to announce');
       return null;
     }
-    if (carried.length === 0) {
-      // Nothing is announced and nothing needs to be: never leave an expired
-      // notice on the site.
+    if (options.force) {
       await clearStorageRetirementCycle();
-      jobLogger.info('no package is over its storage quota; cleared the notice');
       return null;
     }
-    if (carried.length < current.packages.length) {
-      // Drop the announcements whose retirement date has passed.
-      const pruned: StorageRetirementCycle = {
-        ...current,
-        packages: carried,
-        reclaimableBytes: carried.reduce(
-          (sum, entry) =>
-            sum +
-            entry.versions.reduce((bytes, version) => bytes + version.bytes, 0),
-          0,
-        ),
-      };
-      await saveStorageRetirementCycle(pruned);
-      jobLogger.info(
-        { carried: carried.length },
-        'pruned expired announcements; nothing new to announce',
-      );
-      return pruned;
-    }
     jobLogger.info(
-      { carried: carried.length },
-      'no new package is over its storage quota; nothing to announce',
+      { announced: carried.length },
+      'no new package is over its storage quota; announcements kept',
     );
     return current;
   }

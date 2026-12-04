@@ -150,6 +150,12 @@ describe('getTarballFilename', () => {
       'com.foo.bar-2.0.0.tgz',
     );
   });
+
+  it('drops the scope from a scoped package fallback', () => {
+    expect(getTarballFilename('@scope/pkg', '2.0.0', packument())).toBe(
+      'pkg-2.0.0.tgz',
+    );
+  });
 });
 
 describe('wouldTagBeRescanned', () => {

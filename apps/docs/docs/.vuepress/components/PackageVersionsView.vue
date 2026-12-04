@@ -104,8 +104,8 @@ const retiredGroups = computed(
         </thead>
         <tbody>
           <tr
-            v-for="group in retiredGroups"
-            :key="group.cycleId + group.retiredAt"
+            v-for="(group, index) in retiredGroups"
+            :key="group.cycleId + group.retiredAt + index"
           >
             <td>{{ formatDate(group.retiredAt) }}</td>
             <td>{{ group.versions.join(", ") }}</td>
