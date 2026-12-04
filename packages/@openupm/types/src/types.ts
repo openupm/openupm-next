@@ -116,6 +116,46 @@ export interface PackageStorageInfo {
   versionUnpackedBytes?: Record<string, number>;
 }
 
+export interface StorageRetirementVersion {
+  version: string;
+  bytes: number;
+  /** ISO 8601 publish time, or null when unknown. */
+  publishedAt: string | null;
+}
+
+export interface StorageRetirementPackage {
+  name: string;
+  quotaBytes: number;
+  totalBytes: number;
+  overBy: number;
+  sizeAfterBytes: number;
+  /** True when the retention floor keeps the package over its quota. */
+  exception: boolean;
+  /** Versions to retire, in retirement order. */
+  versions: StorageRetirementVersion[];
+}
+
+/**
+ * A retirement announcement cycle. It is frozen once the notice goes out and is
+ * not recomputed while its 30-day grace runs, so the page and the notice always
+ * describe the same list.
+ */
+export interface StorageRetirementCycleInfo {
+  id: string;
+  announcedAt: string;
+  retireAfter: string;
+  packages: StorageRetirementPackage[];
+  reclaimableBytes: number;
+}
+
+export interface StorageRetirementHistoryEntry {
+  cycleId: string;
+  name: string;
+  versions: string[];
+  bytes: number;
+  retiredAt: string;
+}
+
 export interface PackageInfo {
   invalidTags: string[];
   releases: PackageRelease[];
@@ -123,6 +163,13 @@ export interface PackageInfo {
   readmeUpdatedAt: number | null;
   scopes: string[];
   storage?: PackageStorageInfo | null;
+  /** Frozen retirement announcement this package is part of, if any. */
+  retirement?: {
+    cycleId: string;
+    announcedAt: string;
+    retireAfter: string;
+    package: StorageRetirementPackage;
+  } | null;
 }
 
 export interface PackumentVersion {
@@ -150,6 +197,8 @@ export interface PackageVersionViewEntry {
   timeSince: string;
   source?: 'git' | 'githubRelease';
   signed?: boolean;
+  /** True when a frozen retirement announcement lists this version. */
+  retiring?: boolean;
 }
 
 export interface PackageDependency {

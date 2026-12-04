@@ -8,6 +8,7 @@ import siteInfoRouter from './routers/siteInfo.js';
 import packagesRouter from './routers/packages.js';
 import packagePublishRouter from './routers/packagePublish.js';
 import queueStatusRouter from './routers/queueStatus.js';
+import storageRetirementsRouter from './routers/storageRetirements.js';
 import trendsRouter from './routers/trends.js';
 
 // Touch the redis.client property to prepare the connection as soon as possible
@@ -41,4 +42,5 @@ siteInfoRouter(app);
 packagePublishRouter(app);
 packagesRouter(app);
 queueStatusRouter(app);
+storageRetirementsRouter(app);
 trendsRouter(app);

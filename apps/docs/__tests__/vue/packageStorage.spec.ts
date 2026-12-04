@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   STORAGE_LIMIT_BYTES,
+  formatDate,
+  formatQuotaUsage,
   formatStorage,
   storageLevel,
   storagePercent,
+  storageQuotaBytes,
 } from "../../docs/.vuepress/components/package-storage";
 
 describe("formatStorage", () => {
@@ -20,8 +23,42 @@ describe("formatStorage", () => {
     expect(formatStorage(42_000)).toBe("42 KB");
   });
 
-  it("never reads as the full limit while just under it", () => {
-    expect(formatStorage(4_999_999_999)).toBe("4.9 GB");
+});
+
+describe("formatQuotaUsage", () => {
+  it("never reads as the full quota while just under it", () => {
+    expect(formatQuotaUsage(4_999_999_999, STORAGE_LIMIT_BYTES)).toBe("4.9 GB");
+    expect(formatQuotaUsage(9_970_000_000, 10_000_000_000)).toBe("9.9 GB");
+  });
+
+  it("keeps normal rounding away from the quota edge", () => {
+    expect(formatQuotaUsage(2_040_000_000, STORAGE_LIMIT_BYTES)).toBe("2.0 GB");
+    expect(formatQuotaUsage(6_000_000_000, STORAGE_LIMIT_BYTES)).toBe("6.0 GB");
+  });
+});
+
+describe("storageQuotaBytes", () => {
+  it("defaults to 5 GB", () => {
+    expect(storageQuotaBytes()).toBe(STORAGE_LIMIT_BYTES);
+    expect(storageQuotaBytes(null)).toBe(STORAGE_LIMIT_BYTES);
+    expect(storageQuotaBytes(0)).toBe(STORAGE_LIMIT_BYTES);
+    expect(storageQuotaBytes(Number.NaN)).toBe(STORAGE_LIMIT_BYTES);
+  });
+
+  it("honours a per-package quota", () => {
+    expect(storageQuotaBytes(10)).toBe(10_000_000_000);
+    expect(storageQuotaBytes(7.5)).toBe(7_500_000_000);
+  });
+});
+
+describe("formatDate", () => {
+  it("renders an ISO timestamp as a date", () => {
+    expect(formatDate("2027-01-04T02:00:00.000Z")).toBe("2027-01-04");
+  });
+
+  it("returns an empty string for a missing or invalid date", () => {
+    expect(formatDate(null)).toBe("");
+    expect(formatDate("not-a-date")).toBe("");
   });
 });
 

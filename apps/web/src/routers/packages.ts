@@ -10,6 +10,7 @@ import {
 } from '@openupm/types';
 import { fetchAll } from '@openupm/server-common/build/models/release.js';
 import { getPackageStorageSize } from '@openupm/server-common/build/models/packageStorage.js';
+import { getStorageRetirementCycle } from '@openupm/server-common/build/models/packageStorageRetirement.js';
 
 import {
   getAggregatedExtraData,
@@ -70,6 +71,11 @@ export default function router(server: FastifyInstance): void {
       const scopes = await getScopes(pkgName);
       // Get measured storage usage
       const storage = await getPackageStorageSize(pkgName);
+      // Attach the frozen retirement announcement, when this package is in one
+      const cycle = await getStorageRetirementCycle();
+      const retirementPackage = cycle?.packages.find(
+        (entry) => entry.name === pkgName,
+      );
       // Return as JSON
       const data: PackageInfo = {
         invalidTags,
@@ -78,6 +84,15 @@ export default function router(server: FastifyInstance): void {
         readmeUpdatedAt,
         scopes,
         storage,
+        retirement:
+          cycle && retirementPackage
+            ? {
+                cycleId: cycle.id,
+                announcedAt: cycle.announcedAt,
+                retireAfter: cycle.retireAfter,
+                package: retirementPackage,
+              }
+            : null,
       };
       res.send(data);
     },

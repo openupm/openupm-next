@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { PackageVersionViewEntry } from "@openupm/types";
+import { formatDate } from "./package-storage";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const props = defineProps({
   versions: {
     type: Array<PackageVersionViewEntry>,
     default: () => []
+  },
+  retireAfter: {
+    type: String,
+    default: null
   },
   isLoading: {
     type: Boolean,
@@ -45,6 +50,14 @@ const props = defineProps({
               <span class="sr-only">{{ $t("signed-package") }}</span>
             </span>
             <span v-if="entry.latest" class="ml-1">latest</span>
+            <span
+              v-if="entry.retiring"
+              class="release-badge tooltip"
+              :data-tooltip="$t('retires-on', { date: formatDate(retireAfter) })"
+            >
+              <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+              <span class="sr-only">{{ $t("retires-on", { date: formatDate(retireAfter) }) }}</span>
+            </span>
           </td>
           <td>{{ entry.unity }}+</td>
           <td>{{ entry.timeSince }}</td>
