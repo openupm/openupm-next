@@ -178,7 +178,21 @@ describe('checkRetirementSafety', () => {
     expect(result.reason).toMatch(/retention floor/);
   });
 
-  it('refuses a version a dist-tag points at', () => {
+  it('allows a non-latest tag pointing at a retiring version', () => {
+    const versions = Array.from({ length: 14 }, (_, index) => `1.${index}.0`);
+    const meta = packument('pkg.name', versions, '1.13.0');
+    meta['dist-tags'] = { latest: '1.13.0', 'patch@1.0.0': '1.0.0' };
+    const result = checkRetirementSafety({
+      announcement: announcement('pkg.name', '2027-01-04T02:00:00.000Z', [
+        '1.0.0',
+      ]),
+      packument: meta,
+      now,
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it('refuses a version the latest tag points at', () => {
     const versions = Array.from({ length: 14 }, (_, index) => `1.${index}.0`);
     const result = checkRetirementSafety({
       announcement: announcement('pkg.name', '2027-01-04T02:00:00.000Z', [
