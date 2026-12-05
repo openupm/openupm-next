@@ -108,7 +108,6 @@ storage-rule-link: Storage limits
 storage-versions: versions
 retirement-announced: "{count} versions retire on {date}"
 retirement-announced-one: "1 version retires on {date}"
-retirement-page-link: See all package retirements
 retires: retires
 retired-versions: Retired versions
 retiring-versions-title: versions retiring

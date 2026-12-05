@@ -192,6 +192,9 @@ const retirement = computed(() => props.packageInfo?.retirement ?? null);
 const retirementDate = computed(() =>
   retirement.value ? formatDate(retirement.value.retireAfter) : "",
 );
+const versionsLink = computed(
+  () => `/packages/${props.metadata.name}/?subPage=versions`,
+);
 const retirementVersionCount = computed(
   () => retirement.value?.package.versions.length ?? 0,
 );
@@ -589,14 +592,7 @@ const trackingModeTooltip = computed(() => {
         <div class="storage-versions">{{ storageVersions }}</div>
         <div v-if="retirement" class="storage-retirement">
           <i class="fas fa-hourglass-half" aria-hidden="true"></i>
-          {{ retirementText }}
-          <AutoLink
-            class="storage-retirement-link"
-            :item="{
-              link: '/packages/retirements/',
-              text: $t('retirement-page-link'),
-            }"
-          />
+          <AutoLink :item="{ link: versionsLink, text: retirementText }" />
         </div>
       </section>
       <section class="col-12">
@@ -807,13 +803,6 @@ const trackingModeTooltip = computed(() => {
       margin-top: 0.35rem;
       font-size: 0.75rem;
       color: var(--c-brand);
-    }
-
-    .storage-retirement-link {
-      display: block;
-      margin-top: 0.15rem;
-      color: var(--c-brand);
-      text-decoration: underline;
     }
   }
 
