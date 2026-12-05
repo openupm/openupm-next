@@ -93,7 +93,9 @@ export function checkRetirementSafety(params: {
   for (const version of ordered.filter((x) => !isPrerelease(x)).slice(0, 10)) {
     protectedVersions.add(version);
   }
-  const tagTargets = new Set(Object.values(packument['dist-tags'] ?? {}));
+  // Only `latest` is a hard stop: it is what a bare install resolves to. Other
+  // tags are removed together with their version by the removal itself.
+  const latest = packument['dist-tags']?.latest;
 
   for (const entry of announcement.versions) {
     if (protectedVersions.has(entry.version)) {
@@ -102,10 +104,10 @@ export function checkRetirementSafety(params: {
         reason: `${entry.version} is inside the retention floor`,
       };
     }
-    if (tagTargets.has(entry.version)) {
+    if (latest === entry.version) {
       return {
         ok: false,
-        reason: `${entry.version} is a dist-tag target`,
+        reason: `${entry.version} is the latest dist-tag target`,
       };
     }
   }
