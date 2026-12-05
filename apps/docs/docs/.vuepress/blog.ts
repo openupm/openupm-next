@@ -14,6 +14,16 @@ export const BLOG_RSS_PATH = "/blog/rss.xml";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    title: "Package Storage Limits and Retirement",
+    slug: "package-storage-limits",
+    featuredImage: "/images/blog-covers/package-storage-limits.png",
+    author: "Favo Yang",
+    date: "2026-12-05",
+    readingTime: "2 min read",
+    excerpt:
+      "Every OpenUPM package has a 5 GB storage budget, and versions over it are announced 30 days before they retire.",
+  },
+  {
     title: "The UnityNuGet Package Catalog Moves to OpenUPM",
     slug: "unitynuget-catalog-moves-to-openupm",
     featuredImage:
