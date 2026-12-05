@@ -196,11 +196,6 @@ const noDataAvailableText = computed(() => {
   return t("no-data-available");
 });
 
-const retirementsLink = computed(() => ({
-  link: "/packages/retirements/",
-  text: t("storage-retirements"),
-}));
-
 const addPackageLink = computed(() => {
   return {
     link: "/packages/add/",
@@ -360,9 +355,6 @@ watch(() => topicSlug.value, () => {
               <div class="btn-group btn-group-block">
                 <AutoLink class="btn btn-default" :item="addPackageLink" />
               </div>
-            </li>
-            <li class="menu-item">
-              <AutoLink :item="retirementsLink" />
             </li>
           </ul>
         </section>
