@@ -221,6 +221,7 @@ state: State
 status: Status
 website-status: Status
 queue-status: Queue Status
+storage-retirements: Storage retirements
 trends: Trends
 submit-pr: Submit Pull Request
 submit-metadata: submit metadata
