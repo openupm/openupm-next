@@ -59,9 +59,9 @@ When a package goes over the budget, OpenUPM retires versions until it fits agai
 
 Whatever the budget says, the 5 newest versions are never retired. A retired version disappears from the registry, so a project that pins it can no longer install it.
 
-The storage scan runs every day, and announcements are published on the 5th of each month. A package over its budget that is not already under an announcement is announced on the [storage retirements page](/packages/retirements/) with its versions and its own retirement date, 30 days later; each affected version is marked in the package's version list. Nothing retires before that date, an announced list never changes, and a new month adds its own announcement instead of moving the earlier dates. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
+The storage scan runs every day, and announcements are published on the 5th of each month. A package over its budget that is not already under an announcement is announced on the [package retirements page](/packages/retirements/) with its versions and its own retirement date, 30 days later; each affected version is marked in the package's version list. Nothing retires before that date, an announced list never changes, and a new month adds its own announcement instead of moving the earlier dates. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
 
-Versions announced on the storage retirements page retire automatically on their date and need no request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
+Versions announced on the package retirements page retire automatically on their date and need no request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
 
 ### Storage quota per package
 
@@ -71,7 +71,7 @@ The 5 GB budget is a default, and a package can carry its own quota in the metad
 storageQuotaGb: 10
 ```
 
-The value is a number of GB, decimals allowed. Without the field the package uses the 5 GB default. The package page, the retirement rules and the public [storage retirements page](/packages/retirements/) all read the same field, so raising it takes effect at the next scan without any other change. Set it in the package's `data/packages/<name>.yml` file through the usual metadata pull request, and only when the package genuinely needs more than the standard budget.
+The value is a number of GB, decimals allowed. Without the field the package uses the 5 GB default. The package page, the retirement rules and the public [package retirements page](/packages/retirements/) all read the same field, so raising it takes effect at the next scan without any other change. Set it in the package's `data/packages/<name>.yml` file through the usual metadata pull request, and only when the package genuinely needs more than the standard budget.
 
 ## Repository Folder Structures
 

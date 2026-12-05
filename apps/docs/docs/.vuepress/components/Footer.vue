@@ -30,7 +30,7 @@ const aboutLinks = computed(() => [
   },
   {
     link: "/packages/retirements/",
-    text: t("storage-retirements")
+    text: t("package-retirements")
   },
   {
     link: "/trends/",

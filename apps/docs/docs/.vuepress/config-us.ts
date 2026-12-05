@@ -170,7 +170,7 @@ export const themeConfig: any = {
         { text: "Status", link: "https://status.openupm.com/" },
         { text: "Queue Status", link: "/queue/" },
         { text: "Trends", link: "/trends/" },
-        { text: "Storage retirements", link: "/packages/retirements/" },
+        { text: "Package retirements", link: "/packages/retirements/" },
       ],
     },
     {
