@@ -63,6 +63,23 @@ export async function savePackageStorageSizes(
   return summary;
 }
 
+export async function getAllPackageStorageSizes(): Promise<
+  Record<string, PackageStorageSize>
+> {
+  const client = redis.client;
+  if (!client) return {};
+  const raw = await client.hgetall(REDIS_KEY_PACKAGE_STORAGE);
+  const sizes: Record<string, PackageStorageSize> = {};
+  for (const [name, value] of Object.entries(raw)) {
+    try {
+      sizes[name] = JSON.parse(value) as PackageStorageSize;
+    } catch {
+      // Skip a corrupt entry instead of failing the whole scan.
+    }
+  }
+  return sizes;
+}
+
 export async function getPackageStorageSize(
   packageName: string,
 ): Promise<PackageStorageSize | null> {

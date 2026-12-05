@@ -108,6 +108,13 @@ storage-rule-link: Storage limits
 storage-versions: versions
 retirement-announced: "{count} versions retire on {date}"
 retirement-announced-one: "1 version retires on {date}"
+retirement-page-link: See all storage retirements
+retires: retires
+retired-versions: Retired versions
+retiring-versions-title: versions retiring
+retire-on-date: These versions retire on {date}.
+retired-on-date: Retired on {date}.
+date: date
 retirement-exception: The retention floor keeps this package above its quota. Needs an exception decision.
 retires-on: Retires on {date}
 name: name

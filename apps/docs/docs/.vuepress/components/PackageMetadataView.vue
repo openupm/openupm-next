@@ -590,6 +590,13 @@ const trackingModeTooltip = computed(() => {
         <div v-if="retirement" class="storage-retirement">
           <i class="fas fa-hourglass-half" aria-hidden="true"></i>
           {{ retirementText }}
+          <AutoLink
+            class="storage-retirement-link"
+            :item="{
+              link: '/packages/retirements/',
+              text: $t('retirement-page-link'),
+            }"
+          />
         </div>
       </section>
       <section class="col-12">
@@ -800,6 +807,13 @@ const trackingModeTooltip = computed(() => {
       margin-top: 0.35rem;
       font-size: 0.75rem;
       color: var(--c-brand);
+    }
+
+    .storage-retirement-link {
+      display: block;
+      margin-top: 0.15rem;
+      color: var(--c-brand);
+      text-decoration: underline;
     }
   }
 

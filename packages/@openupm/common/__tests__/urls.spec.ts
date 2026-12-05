@@ -6,6 +6,7 @@ import {
   getMonthlyDownloadsRangeUrl,
   getMonthlyDownloadsUrl,
   getPackageImageUrl,
+  getStorageRetirementsUrl,
   isPackageDetailPath,
   isPackageListPath,
   parsePackageNameFromPackageDetailPath,
@@ -154,6 +155,24 @@ describe('media urls', () => {
   it('should build avatar image urls from the media base url', () => {
     expect(getAvatarImageUrl('GitHubUser', 48)).toEqual(
       'https://download.openupm.com/media/githubuser-48x48.png',
+    );
+  });
+});
+
+describe('reserved package paths', () => {
+  it('does not treat the retirements page as a package', () => {
+    expect(isPackageDetailPath('/packages/retirements/')).toBe(false);
+    expect(parsePackageNameFromPackageDetailPath('/packages/retirements/')).toBe(
+      null,
+    );
+    expect(isPackageDetailPath('/packages/com.example.package/')).toBe(true);
+  });
+});
+
+describe('storage retirement url', () => {
+  it('should point at the public announcements endpoint', () => {
+    expect(getStorageRetirementsUrl()).toEqual(
+      'https://api.openupm.com/storage/retirements',
     );
   });
 });

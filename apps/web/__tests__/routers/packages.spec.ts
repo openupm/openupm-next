@@ -14,6 +14,7 @@ import {
 } from '@openupm/server-common/build/models/packageExtra.js';
 import {
   buildStorageRetirementCycle,
+  recordStorageRetirement,
   saveStorageRetirementCycle,
 } from '@openupm/server-common/build/models/packageStorageRetirement.js';
 import { app } from '../../src/apiServer.js';
@@ -64,6 +65,7 @@ describe('packages', () => {
     await redis.client!.del(getRedisKeyForRelease(SAMPLE_PACKAGE_NAME));
     await redis.client!.del(getRedisKeyForPackageExtra(SAMPLE_PACKAGE_NAME));
     await redis.client!.del('sizes:retirement:current');
+    await redis.client!.del('sizes:retirement:history');
   });
 
   afterAll(async () => {
@@ -129,6 +131,32 @@ describe('packages', () => {
     );
     expect(response.body.retirement.package.name).toBe(SAMPLE_PACKAGE_NAME);
     expect(response.body.retirement.package.versions.length).toBeGreaterThan(0);
+  });
+
+  it('/packages/:name returns this package retirement history', async () => {
+    await recordStorageRetirement({
+      cycleId: '2026-11',
+      name: SAMPLE_PACKAGE_NAME,
+      versions: ['0.0.1', '0.0.2'],
+      bytes: 1234,
+      retiredAt: '2026-11-20T00:00:00.000Z',
+    });
+    await recordStorageRetirement({
+      cycleId: '2026-11',
+      name: 'other-package',
+      versions: ['1.0.0'],
+      bytes: 1,
+      retiredAt: '2026-11-20T00:00:00.000Z',
+    });
+    const response = await request(app.server)
+      .get('/packages/' + SAMPLE_PACKAGE_NAME)
+      .set('Accept', 'application/json')
+      .expect(200);
+    expect(response.body.retirementHistory).toHaveLength(1);
+    expect(response.body.retirementHistory[0].versions).toEqual([
+      '0.0.1',
+      '0.0.2',
+    ]);
   });
 
   it('/packages/:name should return 200 for package-not-exist', async () => {

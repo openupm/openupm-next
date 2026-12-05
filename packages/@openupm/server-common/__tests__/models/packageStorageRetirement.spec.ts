@@ -1,6 +1,7 @@
 import redis from '../../src/redis.js';
 import {
   buildStorageRetirementCycle,
+  clearStorageRetirementCycle,
   getStorageRetirementCycle,
   getStorageRetirementHistory,
   recordStorageRetirement,
@@ -193,6 +194,24 @@ describe('storage retirement storage', () => {
     const loaded = (await getStorageRetirementCycle()) as StorageRetirementCycle;
     expect(loaded.id).toBe('2026-12');
     expect(loaded.packages[0].name).toBe('pkg.name');
+  });
+
+  it('clears the current cycle', async () => {
+    const cycle = buildStorageRetirementCycle({
+      id: '2026-12',
+      announcedAt: '2026-12-05T02:00:00.000Z',
+      retireAfter: '2027-01-04T02:00:00.000Z',
+      sizes: {
+        'pkg.name': size(
+          Object.fromEntries(
+            Array.from({ length: 12 }, (_, index) => [`1.${index}.0`, 1 * GB]),
+          ),
+        ),
+      },
+    });
+    await saveStorageRetirementCycle(cycle);
+    await clearStorageRetirementCycle();
+    expect(await getStorageRetirementCycle()).toBeNull();
   });
 
   it('appends history newest first', async () => {

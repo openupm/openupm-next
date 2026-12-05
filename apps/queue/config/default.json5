@@ -60,6 +60,14 @@
       cronTime: '*/5 * * * *',
       healthcheckPingUrl: '',
     },
+    // Retire storage announcements whose date has passed. Disabled until the
+    // deployment turns it on; `apply: false` keeps it a dry run.
+    retireDueAnnouncements: {
+      enabled: false,
+      cronTime: '0 3 * * *',
+      apply: false,
+      healthcheckPingUrl: '',
+    },
   },
 
   // OpenUPM package registry.

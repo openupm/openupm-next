@@ -283,6 +283,7 @@ const subPages = computed(() => {
       props: {
         versions: packageVersions.value,
         retireAfter: retirement.value?.retireAfter ?? null,
+        retiredVersions: state.packageInfo?.retirementHistory ?? [],
         isLoading: !state.__packumentFetched,
       }
     },

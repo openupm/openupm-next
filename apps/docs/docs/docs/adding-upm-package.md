@@ -50,7 +50,7 @@ If you are submitting a package because Unity cannot resolve it from a scoped re
 
 ## Package Storage Limits
 
-OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files.
+OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files. A package that needs more can set `storageQuotaGb` in its metadata; the quota then replaces the 5 GB default for that package.
 
 When a package goes over the budget, OpenUPM retires versions until it fits again, in this order:
 
@@ -59,9 +59,19 @@ When a package goes over the budget, OpenUPM retires versions until it fits agai
 
 Whatever the budget says, the 5 newest versions are never retired. A retired version disappears from the registry, so a project that pins it can no longer install it.
 
-Storage is measured once a week. A package that exceeds the budget gets a grace date 30 days after it first appears in the over-budget list, and no version is retired before that date. After the grace date, the rule applies continuously. If a package genuinely needs more than 5 GB, open an issue and explain why; we review these case by case.
+The storage scan runs every day, and announcements are published on the 5th of each month. A package over its budget that is not already under an announcement is announced on the [storage retirements page](/packages/retirements/) with its versions and its own retirement date, 30 days later; each affected version is marked in the package's version list. Nothing retires before that date, an announced list never changes, and a new month adds its own announcement instead of moving the earlier dates. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
 
-Retiring old versions under this policy is automatic and does not need a request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
+Versions announced on the storage retirements page retire automatically on their date and need no request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
+
+### Storage quota per package
+
+The 5 GB budget is a default, and a package can carry its own quota in the metadata YAML:
+
+```yaml
+storageQuotaGb: 10
+```
+
+The value is a number of GB, decimals allowed. Without the field the package uses the 5 GB default. The package page, the retirement rules and the public [storage retirements page](/packages/retirements/) all read the same field, so raising it takes effect at the next scan without any other change. Set it in the package's `data/packages/<name>.yml` file through the usual metadata pull request, and only when the package genuinely needs more than the standard budget.
 
 ## Repository Folder Structures
 
@@ -103,6 +113,9 @@ gitTagPrefix: ''
 gitTagIgnore: '-master$'
 # The minimal version to build. Leave it blank to build all versions.
 minVersion: '1.0.5'
+# Optional storage quota for this package, in GB. Defaults to 5 GB.
+# Only raise it when the package genuinely needs more than the standard budget.
+storageQuotaGb: 10
 # Package source mode: git (default) or githubRelease.
 trackingMode: git
 # Optional exact GitHub Release asset filename or stable filename prefix when trackingMode is githubRelease.
