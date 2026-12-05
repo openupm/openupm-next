@@ -47,6 +47,11 @@ jobs:
           OPENUPM_E2E_REGISTRY: http://127.0.0.1:4873
 
   build-website-us:
+    # Two merges minutes apart used to race: the older website job finished
+    # last and force-pushed gh-pages back to the previous build.
+    concurrency:
+      group: openupm-website-deploy
+      cancel-in-progress: false
     # ubuntu-latest: this job has no macOS-specific step, and GitHub-hosted
     # macOS arm64 runners are capacity-constrained enough that the job is
     # cancelled when no runner is acquired in ~15 minutes, failing main.
