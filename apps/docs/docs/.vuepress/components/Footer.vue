@@ -29,6 +29,10 @@ const aboutLinks = computed(() => [
     text: t("queue-status")
   },
   {
+    link: "/packages/retirements/",
+    text: t("storage-retirements")
+  },
+  {
     link: "/trends/",
     text: t("trends")
   }
