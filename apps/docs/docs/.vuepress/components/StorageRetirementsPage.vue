@@ -76,7 +76,7 @@ onMounted(fetchRetirements);
 <template>
   <main class="storage-retirements">
     <header class="storage-retirements__header">
-      <h1>Storage retirements</h1>
+      <h1>Package retirements</h1>
       <p>
         Every package may keep up to 5 GB of published versions, or the quota
         its metadata sets. When a package is over, the oldest pre-releases
