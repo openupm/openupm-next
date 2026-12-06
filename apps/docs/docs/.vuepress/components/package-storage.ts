@@ -1,15 +1,63 @@
 /** Per-package storage budget published in the docs, in bytes (decimal GB). */
 export const STORAGE_LIMIT_BYTES = 5 * 1000 * 1000 * 1000;
 
+/** One sponsor unit adds 5 GB and costs $5 per month. */
+export const STORAGE_SPONSOR_UNIT_BYTES = 5 * 1000 * 1000 * 1000;
+
 const BYTES_PER_GB = 1000 * 1000 * 1000;
 
-/** The quota for a package, in bytes, from its metadata override or the default. */
-export function storageQuotaBytes(storageQuotaGb?: number | null): number {
-  return typeof storageQuotaGb === "number" &&
-    Number.isFinite(storageQuotaGb) &&
-    storageQuotaGb > 0
-    ? Math.round(storageQuotaGb * BYTES_PER_GB)
-    : STORAGE_LIMIT_BYTES;
+export interface StorageQuotaMetadata {
+  storageBaseQuotaGb?: number | null;
+  storageSponsors?:
+    | { units?: number; approvedUnits?: number }[]
+    | null;
+}
+
+export interface StorageQuotaParts {
+  baseGb: number;
+  sponsoredGb: number;
+  totalBytes: number;
+}
+
+/** Split the quota into its base and OpenUPM-approved sponsored parts. */
+export function storageQuotaParts(
+  metadata?: StorageQuotaMetadata | null,
+): StorageQuotaParts {
+  const configuredBase = metadata?.storageBaseQuotaGb;
+  const baseGb =
+    typeof configuredBase === "number" &&
+    Number.isFinite(configuredBase) &&
+    configuredBase > 0
+      ? configuredBase
+      : STORAGE_LIMIT_BYTES / BYTES_PER_GB;
+  const approvedUnits = (metadata?.storageSponsors ?? []).reduce(
+    (total, sponsor) => {
+      const declared =
+        typeof sponsor.units === "number" && sponsor.units > 0
+          ? Math.floor(sponsor.units)
+          : 0;
+      const approved =
+        typeof sponsor.approvedUnits === "number" && sponsor.approvedUnits > 0
+          ? Math.floor(sponsor.approvedUnits)
+          : 0;
+      return total + Math.min(approved, declared);
+    },
+    0,
+  );
+  return {
+    baseGb,
+    sponsoredGb: approvedUnits * (STORAGE_SPONSOR_UNIT_BYTES / BYTES_PER_GB),
+    totalBytes:
+      Math.round(baseGb * BYTES_PER_GB) +
+      approvedUnits * STORAGE_SPONSOR_UNIT_BYTES,
+  };
+}
+
+/** The effective quota for a package, in bytes. */
+export function storageQuotaBytes(
+  metadata?: StorageQuotaMetadata | null,
+): number {
+  return storageQuotaParts(metadata).totalBytes;
 }
 
 /** An ISO timestamp as `YYYY-MM-DD`, the form used in announcements. */

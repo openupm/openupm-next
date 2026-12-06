@@ -20,8 +20,8 @@ const store = useDefaultStore();
             <i class="fab fa-github"></i> Stars
             <span class="stars">{{ store.formattedStars }}</span>
           </a>
-          <a href="https://www.patreon.com/openupm" rel="noopener noreferrer" class="btn btn-default btn-sm">
-            <i class="fab fa-patreon"></i> {{ $capitalize($t("donate")) }}
+          <a href="https://github.com/sponsors/openupm" rel="noopener noreferrer" class="btn btn-default btn-sm">
+            <i class="fab fa-github"></i> {{ $capitalize($t("sponsor-action")) }}
           </a>
         </div>
       </div>

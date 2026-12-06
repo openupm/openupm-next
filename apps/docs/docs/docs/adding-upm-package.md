@@ -50,7 +50,9 @@ If you are submitting a package because Unity cannot resolve it from a scoped re
 
 ## Package Storage Limits
 
-OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package may use up to **5 GB** of storage, measured as the combined size of all its published package files. A package that needs more can set `storageQuotaGb` in its metadata; the quota then replaces the 5 GB default for that package.
+OpenUPM keeps every published version of a package on the public registry. To keep that registry free for the whole community, each package has a base budget of **5 GB**, measured as the combined size of all its published package files.
+
+A package that needs more can use a sponsored quota. Each **$5 per month** GitHub Sponsorship adds **5 GB** for one designated package, and a package can have several sponsors. The sponsorship is declared in the package metadata and checked by OpenUPM every month; the server only counts units that OpenUPM has approved.
 
 When a package goes over the budget, OpenUPM retires versions until it fits again, in this order:
 
@@ -59,19 +61,28 @@ When a package goes over the budget, OpenUPM retires versions until it fits agai
 
 Whatever the budget says, the 5 newest versions are never retired. A retired version disappears from the registry, so a project that pins it can no longer install it.
 
-The storage scan runs every day, and announcements are published on the 5th of each month. A package over its budget that is not already under an announcement is announced on the [package retirements page](/packages/retirements/) with its versions and its own retirement date, 30 days later; each affected version is marked in the package's version list. Nothing retires before that date, an announced list never changes, and a new month adds its own announcement instead of moving the earlier dates. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
+The storage scan runs every day, and announcements are published on the 5th of each month. A package over its budget that is not already under an announcement is announced on the [package retirements page](/packages/retirements/) with its versions and its own retirement date, 30 days later; each affected version is marked in the package's version list. Nothing retires before that date. A package can be withdrawn from an announcement when its quota covers it again before the retirement date; retired versions do not come back. A new month adds its own announcement instead of moving the earlier dates. If a package is kept above its budget by the retention floor, it is also listed as needing a decision and reviewed case by case.
 
 Versions announced on the package retirements page retire automatically on their date and need no request. It is separate from the [unpublish request](./modifying-upm-package.md#unpublishing-a-version) process, which covers versions that must be removed for security, legal, or guideline reasons.
 
-### Storage quota per package
+### Storage quota fields
 
-The 5 GB budget is a default, and a package can carry its own quota in the metadata YAML:
+A package can carry a base override and its sponsorship declarations in the metadata YAML:
 
 ```yaml
-storageQuotaGb: 10
+storageBaseQuotaGb: 5   # optional, defaults to 5
+storageSponsors:
+  - login: alice
+    units: 2
+    approvedUnits: 2
 ```
 
-The value is a number of GB, decimals allowed. Without the field the package uses the 5 GB default. The package page, the retirement rules and the public [package retirements page](/packages/retirements/) all read the same field, so raising it takes effect at the next scan without any other change. Set it in the package's `data/packages/<name>.yml` file through the usual metadata pull request, and only when the package genuinely needs more than the standard budget.
+- `storageBaseQuotaGb` raises the base budget. It is reserved for OpenUPM-approved exceptions; leave it unset for a normal package.
+- `storageSponsors[].login` and `storageSponsors[].units` are the maintainer's declaration. One unit is $5 per month and 5 GB, so two units add 10 GB. A sponsor can fund several packages, and a package can list several sponsors.
+- `storageSponsors[].approvedUnits` is written by OpenUPM after the monthly sponsorship check. Declared units do not count until they are approved, so an inactive or underfunded sponsorship cannot raise the quota.
+- The effective quota is `storageBaseQuotaGb + 5 GB × approved units`.
+
+Set the declaration in the package's `data/packages/<name>.yml` file through the usual metadata pull request. The package page, the retirement rules and the public [package retirements page](/packages/retirements/) all read the same resolved quota.
 
 ## Repository Folder Structures
 
@@ -113,9 +124,13 @@ gitTagPrefix: ''
 gitTagIgnore: '-master$'
 # The minimal version to build. Leave it blank to build all versions.
 minVersion: '1.0.5'
-# Optional storage quota for this package, in GB. Defaults to 5 GB.
-# Only raise it when the package genuinely needs more than the standard budget.
-storageQuotaGb: 10
+# Optional base storage quota in GB. Defaults to 5 GB. OpenUPM-reviewed only.
+# storageBaseQuotaGb: 5
+# Optional sponsorships, audited monthly. One unit is $5/month and 5 GB.
+# storageSponsors:
+#   - login: alice
+#     units: 1
+#     approvedUnits: 1
 # Package source mode: git (default) or githubRelease.
 trackingMode: git
 # Optional exact GitHub Release asset filename or stable filename prefix when trackingMode is githubRelease.

@@ -19,8 +19,18 @@ export const PackageMetadataLocalBaseSchema = z.object({
   gitTagIgnore: z.string().optional(),
   minVersion: z.string().optional(),
   trackingMode: z.enum(['git', 'githubRelease']),
-  /** Overrides the default 5 GB storage quota for this package. */
-  storageQuotaGb: z.number().positive().finite().optional(),
+  /** Overrides the default 5 GB base storage quota for this package. */
+  storageBaseQuotaGb: z.number().positive().finite().optional(),
+  /** Sponsorships declared for this package; `approvedUnits` is set by OpenUPM. */
+  storageSponsors: z
+    .array(
+      z.object({
+        login: z.string().min(1),
+        units: z.number().int().positive(),
+        approvedUnits: z.number().int().min(0).optional(),
+      }),
+    )
+    .optional(),
   githubReleaseAssetName: z.string().optional(),
   excludedFromList: z.boolean().optional(),
 });

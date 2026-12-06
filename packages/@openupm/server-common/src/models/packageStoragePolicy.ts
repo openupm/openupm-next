@@ -13,6 +13,52 @@
 /** Quota used when a package does not set one, in decimal bytes (5 GB). */
 export const DEFAULT_STORAGE_QUOTA_BYTES = 5_000_000_000;
 
+/** One sponsor unit adds 5 GB and costs $5 per month. */
+export const STORAGE_SPONSOR_UNIT_BYTES = 5_000_000_000;
+
+export interface StorageSponsorDeclaration {
+  login: string;
+  units: number;
+  approvedUnits?: number;
+}
+
+export interface StorageQuotaMetadata {
+  storageBaseQuotaGb?: number | null;
+  storageSponsors?: StorageSponsorDeclaration[] | null;
+}
+
+/**
+ * Resolve a package quota from its base and the sponsor units OpenUPM approved.
+ * Declared units do not count until the monthly sponsorship audit sets
+ * `approvedUnits`, so an unapproved declaration cannot raise the quota.
+ */
+export function resolveStorageQuotaBytes(
+  metadata?: StorageQuotaMetadata | null,
+): number {
+  const baseGb = metadata?.storageBaseQuotaGb;
+  const baseBytes =
+    typeof baseGb === 'number' && Number.isFinite(baseGb) && baseGb > 0
+      ? Math.round(baseGb * 1_000_000_000)
+      : DEFAULT_STORAGE_QUOTA_BYTES;
+  const approvedUnits = (metadata?.storageSponsors ?? []).reduce(
+    (total, sponsor) => {
+      const declared =
+        Number.isInteger(sponsor.units) && sponsor.units > 0
+          ? sponsor.units
+          : 0;
+      const approved =
+        typeof sponsor.approvedUnits === 'number' &&
+        Number.isInteger(sponsor.approvedUnits) &&
+        sponsor.approvedUnits > 0
+          ? sponsor.approvedUnits
+          : 0;
+      return total + Math.min(approved, declared);
+    },
+    0,
+  );
+  return baseBytes + approvedUnits * STORAGE_SPONSOR_UNIT_BYTES;
+}
+
 /** The newest final releases that are never retired. */
 export const KEEP_FINAL_RELEASES = 10;
 

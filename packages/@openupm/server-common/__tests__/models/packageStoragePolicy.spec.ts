@@ -3,6 +3,7 @@ import {
   buildStorageRetirementPlan,
   compareVersions,
   isPrerelease,
+  resolveStorageQuotaBytes,
   type StorageVersion,
 } from '../../src/models/packageStoragePolicy.js';
 
@@ -15,6 +16,45 @@ function version(
 ): StorageVersion {
   return { version: name, bytes: Math.round(gb * GB), publishedAt };
 }
+
+describe('resolveStorageQuotaBytes', () => {
+  it('uses the 5 GB default without a base or sponsors', () => {
+    expect(resolveStorageQuotaBytes({})).toBe(DEFAULT_STORAGE_QUOTA_BYTES);
+    expect(resolveStorageQuotaBytes(null)).toBe(DEFAULT_STORAGE_QUOTA_BYTES);
+  });
+
+  it('uses the base override without sponsors', () => {
+    expect(resolveStorageQuotaBytes({ storageBaseQuotaGb: 10 })).toBe(10 * GB);
+  });
+
+  it('adds only approved sponsor units', () => {
+    expect(
+      resolveStorageQuotaBytes({
+        storageSponsors: [
+          { login: 'alice', units: 2, approvedUnits: 2 },
+          { login: 'bob', units: 1 },
+        ],
+      }),
+    ).toBe(DEFAULT_STORAGE_QUOTA_BYTES + 2 * 5 * GB);
+  });
+
+  it('never counts more approved units than declared', () => {
+    expect(
+      resolveStorageQuotaBytes({
+        storageSponsors: [{ login: 'alice', units: 1, approvedUnits: 3 }],
+      }),
+    ).toBe(DEFAULT_STORAGE_QUOTA_BYTES + 5 * GB);
+  });
+
+  it('combines a base override with approved units', () => {
+    expect(
+      resolveStorageQuotaBytes({
+        storageBaseQuotaGb: 7.5,
+        storageSponsors: [{ login: 'alice', units: 1, approvedUnits: 1 }],
+      }),
+    ).toBe(7.5 * GB + 5 * GB);
+  });
+});
 
 describe('isPrerelease', () => {
   it('treats a pre-release part as a pre-release', () => {

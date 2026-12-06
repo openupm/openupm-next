@@ -215,7 +215,7 @@ describe('createStorageRetirementCycleJob', () => {
         versionBytes: { '1.0.0': 6_000_000_000 },
       },
     });
-    loadMetadataMock.mockResolvedValue({ storageQuotaGb: 10 });
+    loadMetadataMock.mockResolvedValue({ storageBaseQuotaGb: 10 });
     const result = await createStorageRetirementCycleJob(logger, {
       now: new Date('2026-12-05T02:00:00.000Z'),
     });

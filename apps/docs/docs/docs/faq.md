@@ -26,7 +26,7 @@ The package unpublish policy has been broken down into the version unpublish pol
 
 **Q: Is there a limit on how much storage my package can use?**
 
-Each package may use up to 5 GB in total across all its published versions. A package over the budget retires its oldest pre-release versions first, then its oldest final releases, while always keeping the 10 newest final releases and the 5 newest versions overall. Retired versions can no longer be installed. See [Package Storage Limits](./adding-upm-package.md#package-storage-limits).
+Each package has a base budget of 5 GB across all its published versions. A $5 per month GitHub Sponsorship adds 5 GB for one designated package; OpenUPM checks the sponsorship monthly before the extra space counts. A package over its budget retires its oldest pre-release versions first, then its oldest final releases, while always keeping the 10 newest final releases and the 5 newest versions overall. Retired versions can no longer be installed. See [Package Storage Limits](./adding-upm-package.md#package-storage-limits).
 
 **Q: Should I use a specific scope like `com.foo.bar` or a broader scope like `com.foo` when installing a package?**
 

@@ -1,5 +1,12 @@
 import { ReleaseErrorCode, ReleaseState } from './constant.js';
 
+// A declared sponsorship: one unit is $5/month and adds 5 GB.
+export interface PackageStorageSponsor {
+  login: string;
+  units: number;
+  approvedUnits?: number;
+}
+
 // The package metadata YAML file format.
 export interface PackageMetadataLocalBase {
   name: string;
@@ -22,8 +29,11 @@ export interface PackageMetadataLocalBase {
   minVersion?: string;
   trackingMode: 'git' | 'githubRelease';
   githubReleaseAssetName?: string;
-  // Overrides the default 5 GB storage quota for this package.
-  storageQuotaGb?: number;
+  // Overrides the default 5 GB base storage quota for this package.
+  storageBaseQuotaGb?: number;
+  // Sponsorships declared for this package. OpenUPM sets `approvedUnits` after
+  // the monthly sponsorship audit.
+  storageSponsors?: PackageStorageSponsor[];
   // Misc
   excludedFromList?: boolean;
 }

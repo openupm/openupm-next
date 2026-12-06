@@ -33,6 +33,7 @@ discord: Discord
 discovered-by: discovered by
 display-name-zhcn: Display name (Chinese)
 donate: donate
+sponsor-action: sponsor
 edit-metadata: Edit package metadata
 english-text: "English text:"
 error-403: GitHub API rate limit reached. Please wait and try again later. Thank you for your patience. Learn more at https://api.github.com/rate_limit.
@@ -103,8 +104,9 @@ publishing: publishing
 size: size
 size-unpacked: size / unpacked
 storage-used: storage used
-storage-rule: Packages may use up to 5 GB of registry storage. Older versions are retired first.
+storage-rule: Each package has a 5 GB base storage budget. Sponsorships can add more.
 storage-rule-link: Storage limits
+storage-quota-split: "{base} GB base + {sponsored} GB sponsored"
 storage-versions: versions
 retirement-announced: "{count} versions retire on {date}"
 retirement-announced-one: "1 version retires on {date}"
