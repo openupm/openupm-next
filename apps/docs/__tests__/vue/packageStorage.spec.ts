@@ -8,6 +8,7 @@ import {
   storageLevel,
   storagePercent,
   storageQuotaBytes,
+  storageQuotaParts,
 } from "../../docs/.vuepress/components/package-storage";
 
 describe("formatStorage", () => {
@@ -41,13 +42,48 @@ describe("storageQuotaBytes", () => {
   it("defaults to 5 GB", () => {
     expect(storageQuotaBytes()).toBe(STORAGE_LIMIT_BYTES);
     expect(storageQuotaBytes(null)).toBe(STORAGE_LIMIT_BYTES);
-    expect(storageQuotaBytes(0)).toBe(STORAGE_LIMIT_BYTES);
-    expect(storageQuotaBytes(Number.NaN)).toBe(STORAGE_LIMIT_BYTES);
+    expect(storageQuotaBytes({ storageBaseQuotaGb: 0 })).toBe(
+      STORAGE_LIMIT_BYTES,
+    );
+    expect(storageQuotaBytes({ storageBaseQuotaGb: Number.NaN })).toBe(
+      STORAGE_LIMIT_BYTES,
+    );
   });
 
-  it("honours a per-package quota", () => {
-    expect(storageQuotaBytes(10)).toBe(10_000_000_000);
-    expect(storageQuotaBytes(7.5)).toBe(7_500_000_000);
+  it("honours a per-package base quota", () => {
+    expect(storageQuotaBytes({ storageBaseQuotaGb: 10 })).toBe(10_000_000_000);
+    expect(storageQuotaBytes({ storageBaseQuotaGb: 7.5 })).toBe(7_500_000_000);
+  });
+
+  it("adds approved sponsor units and caps them at the declaration", () => {
+    expect(
+      storageQuotaBytes({
+        storageSponsors: [{ units: 2, approvedUnits: 2 }],
+      }),
+    ).toBe(STORAGE_LIMIT_BYTES + 10_000_000_000);
+    expect(
+      storageQuotaBytes({
+        storageSponsors: [{ units: 1, approvedUnits: 3 }],
+      }),
+    ).toBe(STORAGE_LIMIT_BYTES + 5_000_000_000);
+    expect(
+      storageQuotaBytes({
+        storageSponsors: [{ units: 1 }],
+      }),
+    ).toBe(STORAGE_LIMIT_BYTES);
+  });
+
+  it("splits the quota into base and sponsored parts", () => {
+    expect(
+      storageQuotaParts({
+        storageBaseQuotaGb: 5,
+        storageSponsors: [{ units: 2, approvedUnits: 2 }],
+      }),
+    ).toEqual({
+      baseGb: 5,
+      sponsoredGb: 10,
+      totalBytes: 15_000_000_000,
+    });
   });
 });
 
