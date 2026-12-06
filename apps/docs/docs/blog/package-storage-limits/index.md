@@ -33,9 +33,9 @@ storageSponsors:
     units: 2
 ```
 
-OpenUPM checks the sponsorship every month. Only the units it approves are added to the quota, so a declared unit does not count until the check confirms the payment. A package that falls back to 5 GB goes through the same retirement notice as any other package.
+OpenUPM checks the sponsorship once a month and counts only the units it confirms. When a sponsorship stops, the package returns to the base budget and gets the same 30-day notice as any other package.
 
-Most packages stay well under 5 GB. The sponsorship route exists so a package with a real reason to grow has a clear, funded path instead of a special request.
+Most packages will not need this. The 5 GB base covers a normal release history, and a package with years of previews can usually fit by letting the normal retirement remove the oldest ones. Sponsorship is there so the rule has a clear answer when a package genuinely needs more room.
 
 ## 30 days of notice
 

@@ -24,19 +24,17 @@ You can contribute to the growth and success of the OpenUPM community in several
   </div>
 </div>
 
-<p class="support-legacy">Earlier support ran through <a href="https://www.patreon.com/openupm" rel="noopener noreferrer">Patreon</a>, which stays online as an archive. New recurring support goes through GitHub Sponsors.</p>
-
 ## Donations Welcome! 🎉
 
 We're thrilled to announce that OpenUPM is open for donations and contributions from our vibrant community! Your support is the heartbeat of our development and sustainability, and there are numerous joyful ways to contribute to OpenUPM:
 
-- **Recurring support with GitHub Sponsors:** [GitHub Sponsors](https://github.com/sponsors/openupm) is the main channel for recurring support. From $5 per month you can also add 5 GB of registry storage to one package; see [Package Storage Limits](/docs/adding-upm-package#package-storage-limits).
+- **Recurring support with GitHub Sponsors:** [GitHub Sponsors](https://github.com/sponsors/openupm) is the main channel for recurring support. Tiers list your name or company logo on the contributors page and the site, and company tiers include a dofollow backlink. From $5 per month you can also add 5 GB of registry storage to one package; see [Package Storage Limits](/docs/adding-upm-package#package-storage-limits).
 
 - **Legacy channel:** [Patreon](https://www.patreon.com/openupm) was the earlier support channel. The page stays online as an archive, and new recurring support goes through GitHub Sponsors.
 
 - **🎁 One-time Donations:** Feeling the spirit of giving? A one-time donation through [PayPal](https://www.paypal.me/favoyang) is a fantastic way to show your support for OpenUPM. Every bit helps us soar to new heights!
 
-- **🤝 Service Sponsorship:** Companies can become pillars of our community by offering service sponsorships. This not only provides invaluable support to OpenUPM but also aligns your brand with innovation and community spirit. Interested? Reach out to us at [hello@openupm.com](mailto:hello@openupm.com).
+- **Other sponsorship ideas:** For service sponsorship or anything the tiers do not cover, email [hello@openupm.com](mailto:hello@openupm.com).
 
 Whether your business thrives on OpenUPM or you're an individual who's found value and productivity boosts through our platform, your sponsorship is a testament to the strength and unity of our community. It's a way to ensure the longevity and success of a project that benefits us all, enhancing visibility and fostering connections within the OpenUPM ecosystem.
 
@@ -46,12 +44,6 @@ Discover the incredible individuals powering our journey - visit [contributors p
 
 <style lang="scss" scoped>
 .page-support-openupm {
-  .support-legacy {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
-    color: var(--c-text-lightest);
-  }
-
   .c-star {
     color: #e8bb49;
   }
