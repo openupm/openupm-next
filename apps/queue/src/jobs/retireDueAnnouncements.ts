@@ -10,9 +10,9 @@ import type {
   StorageRetirementPackage,
 } from '@openupm/types';
 import {
-  DEFAULT_STORAGE_QUOTA_BYTES,
   isPrerelease,
   compareVersions,
+  resolveStorageQuotaBytes,
 } from '@openupm/server-common/build/models/packageStoragePolicy.js';
 import { getPackageStorageSize } from '@openupm/server-common/build/models/packageStorage.js';
 import {
@@ -141,7 +141,7 @@ export interface ReconcileAnnouncementsResult {
  * Re-check every announcement against today's storage and registry.
  *
  * This is the repair step that runs before any retirement: a package that is
- * back within its quota (a raised `storageQuotaGb`, versions removed by hand,
+ * back within its quota (a raised base or approved sponsor quota, versions removed by hand,
  * an upstream shrink) has its announcement voided, and one whose versions are
  * already gone is completed. The stored announcement is never trusted on its
  * own, and an uncertain check keeps the announcement rather than dropping it.
@@ -162,11 +162,7 @@ export async function reconcileAnnouncements(options: {
   for (const entry of options.cycle.packages) {
     try {
       const metadata = await loadPackageMetadataLocal(entry.name);
-      const quotaGb = metadata?.storageQuotaGb;
-      const quotaBytes =
-        typeof quotaGb === 'number' && quotaGb > 0
-          ? Math.round(quotaGb * 1_000_000_000)
-          : DEFAULT_STORAGE_QUOTA_BYTES;
+      const quotaBytes = resolveStorageQuotaBytes(metadata);
       const size = await getPackageStorageSize(entry.name);
       if (!size) {
         options.jobLogger.error(

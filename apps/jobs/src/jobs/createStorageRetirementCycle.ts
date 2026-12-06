@@ -12,7 +12,10 @@ import {
   saveStorageRetirementCycle,
   type StorageRetirementCycle,
 } from '@openupm/server-common/build/models/packageStorageRetirement.js';
-import { DEFAULT_STORAGE_QUOTA_BYTES } from '@openupm/server-common/build/models/packageStoragePolicy.js';
+import {
+  DEFAULT_STORAGE_QUOTA_BYTES,
+  resolveStorageQuotaBytes,
+} from '@openupm/server-common/build/models/packageStoragePolicy.js';
 import { getPackumentUrl } from '@openupm/common/build/urls.js';
 
 const logger = createLogger('@openupm/jobs/createStorageRetirementCycle');
@@ -118,10 +121,7 @@ export async function createStorageRetirementCycleJob(
     // Already announced with its own retirement date.
     if (carriedNames.has(name)) continue;
     const metadata = await loadPackageMetadataLocal(name);
-    const quotaGb = metadata?.storageQuotaGb;
-    const quota = typeof quotaGb === 'number' && quotaGb > 0
-      ? Math.round(quotaGb * 1_000_000_000)
-      : DEFAULT_STORAGE_QUOTA_BYTES;
+    const quota = resolveStorageQuotaBytes(metadata);
     if (quota !== DEFAULT_STORAGE_QUOTA_BYTES) quotas[name] = quota;
     if (size.bytes > quota) overQuota[name] = size;
   }

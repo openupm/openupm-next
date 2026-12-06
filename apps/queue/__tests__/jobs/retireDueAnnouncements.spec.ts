@@ -367,7 +367,7 @@ describe('retireDueAnnouncements', () => {
     getCycleMock.mockResolvedValue(
       cycle([announcement('quota.package', '2027-01-04T02:00:00.000Z', ['1.0.0'])]),
     );
-    metadataMock.mockResolvedValue({ storageQuotaGb: 10 });
+    metadataMock.mockResolvedValue({ storageBaseQuotaGb: 10 });
     const result = await retireDueAnnouncements({
       apply: false,
       now: new Date('2027-01-05T00:00:00.000Z'),
@@ -419,7 +419,7 @@ describe('retireDueAnnouncements', () => {
     getCycleMock.mockResolvedValue(
       cycle([announcement('quota.package', '2027-01-04T02:00:00.000Z', ['1.0.0'])]),
     );
-    metadataMock.mockResolvedValue({ storageQuotaGb: 10 });
+    metadataMock.mockResolvedValue({ storageBaseQuotaGb: 10 });
     const factory = vi.fn((name: string) => fakeTransport(name, REGISTRY_VERSIONS));
     const result = await retireDueAnnouncements({
       apply: true,

@@ -11,13 +11,10 @@ You can contribute to the growth and success of the OpenUPM community in several
 
 <div class="columns columns-grow">
   <div class="column col-6 text-center">
-    <a href="https://www.patreon.com/openupm" rel="noopener noreferrer"><i class="fab fa-patreon c-patreon"></i>Donate on Patreon</a>
+    <a href="https://github.com/sponsors/openupm" rel="noopener noreferrer"><i class="fab fa-github"></i>Sponsor on GitHub</a>
   </div>
   <div class="column col-6 text-center">
-    <a href="https://github.com/sponsors/openupm" rel="noopener noreferrer"><i class="fab fa-github"></i>Donate on GitHub</a>
-  </div>
-  <div class="column col-6 text-center">
-    <a href="https://github.com/openupm/openupm" rel="noopener noreferrer"><i class="fa fa-star c-star"></i>Star on Github</a>
+    <a href="https://github.com/openupm/openupm" rel="noopener noreferrer"><i class="fa fa-star c-star"></i>Star on GitHub</a>
   </div>
   <div class="column col-6 text-center">
     <a href="/packages/add/"><i class="fas fa-plus-circle text-primary"></i>Hunt UPM Packages</a>
@@ -27,13 +24,15 @@ You can contribute to the growth and success of the OpenUPM community in several
   </div>
 </div>
 
+<p class="support-legacy">Earlier support ran through <a href="https://www.patreon.com/openupm" rel="noopener noreferrer">Patreon</a>, which stays online as an archive. New recurring support goes through GitHub Sponsors.</p>
+
 ## Donations Welcome! 🎉
 
 We're thrilled to announce that OpenUPM is open for donations and contributions from our vibrant community! Your support is the heartbeat of our development and sustainability, and there are numerous joyful ways to contribute to OpenUPM:
 
-- **🌟 Recurring Pledges with Patreon:** Become a shining star in our community by making recurring pledges on [Patreon](https://www.patreon.com/openupm). Not only will you be fueling the future of OpenUPM, but you'll also enjoy exclusive perks! Imagine having your name or your company's logo proudly displayed on our GitHub repository or website. Your continuous support is key to our journey!
+- **Recurring support with GitHub Sponsors:** [GitHub Sponsors](https://github.com/sponsors/openupm) is the main channel for recurring support. From $5 per month you can also add 5 GB of registry storage to one package; see [Package Storage Limits](/docs/adding-upm-package#package-storage-limits).
 
-- **💖 Recurring Pledges with GitHub Sponsors:** Join the circle of support through [GitHub Sponsors](https://github.com/sponsors/openupm) and make a lasting impact! Your contributions help maintain the vibrancy and growth of OpenUPM, ensuring it remains a cornerstone for developers like you.
+- **Legacy channel:** [Patreon](https://www.patreon.com/openupm) was the earlier support channel. The page stays online as an archive, and new recurring support goes through GitHub Sponsors.
 
 - **🎁 One-time Donations:** Feeling the spirit of giving? A one-time donation through [PayPal](https://www.paypal.me/favoyang) is a fantastic way to show your support for OpenUPM. Every bit helps us soar to new heights!
 
@@ -47,6 +46,12 @@ Discover the incredible individuals powering our journey - visit [contributors p
 
 <style lang="scss" scoped>
 .page-support-openupm {
+  .support-legacy {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--c-text-lightest);
+  }
+
   .c-star {
     color: #e8bb49;
   }

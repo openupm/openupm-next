@@ -19,6 +19,7 @@ import {
   storageLevel as storageLevelForPercent,
   storagePercent as storageUsedPercent,
   storageQuotaBytes,
+  storageQuotaParts,
 } from "./package-storage";
 import {
   DownloadsRange,
@@ -178,8 +179,9 @@ watch(
 );
 
 const storage = computed(() => props.packageInfo?.storage ?? null);
+const storageQuota = computed(() => storageQuotaParts(props.metadata));
 const storageLimitBytes = computed(() =>
-  storageQuotaBytes(props.metadata?.storageQuotaGb),
+  storageQuotaBytes(props.metadata),
 );
 const storageUsed = computed(() =>
   formatQuotaUsage(storage.value?.bytes ?? 0, storageLimitBytes.value),
@@ -590,6 +592,14 @@ const trackingModeTooltip = computed(() => {
           ></span>
         </div>
         <div class="storage-versions">{{ storageVersions }}</div>
+        <div v-if="storageQuota.sponsoredGb > 0" class="storage-sponsored">
+          {{
+            $t("storage-quota-split", {
+              base: storageQuota.baseGb,
+              sponsored: storageQuota.sponsoredGb,
+            })
+          }}
+        </div>
         <div v-if="retirement" class="storage-retirement">
           <i class="fas fa-hourglass-half" aria-hidden="true"></i>
           <AutoLink :item="{ link: versionsLink, text: retirementText }" />
@@ -719,6 +729,12 @@ const trackingModeTooltip = computed(() => {
 
   section.col-storage {
     position: relative;
+
+    .storage-sponsored {
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--c-text-lightest);
+    }
 
     .storage-rule {
       margin-left: 0.25rem;
