@@ -3,9 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  KIE_AFFILIATE_URLS,
-} from "../../docs/.vuepress/kieAffiliate";
+import { KIE_AFFILIATE_URLS } from "../../docs/.vuepress/kieAffiliate";
 
 const readVuepressFile = (path: string): string =>
   readFileSync(
@@ -14,31 +12,18 @@ const readVuepressFile = (path: string): string =>
   );
 
 describe("KIE affiliate placement", () => {
-  it("uses a distinct short link per placement", () => {
+  it("only keeps the AI detail placement", () => {
     expect(KIE_AFFILIATE_URLS).toEqual({
-      list: "https://link.littlebigfun.com/kie-list",
-      grid: "https://link.littlebigfun.com/kie-grid",
       ai: "https://link.littlebigfun.com/kie-ai",
     });
   });
 
-  it("shows the card immediately on every list page", () => {
+  it("does not show the card on list pages", () => {
     const source = readVuepressFile("layouts/PackageListLayout.vue");
-    const gridInsertion = source.indexOf('items.push({ type: "kie" });');
-    const packageLoop = source.indexOf("for (let i = 0; i < metadataEntries.value.length; i++)");
-    const sidebarCard = source.indexOf(
-      '<KieAffiliateAd variant="sidebar" :href="KIE_AFFILIATE_URLS.list" />',
-    );
-    const assetStoreSale = source.indexOf("<UnityAssetStoreSale />");
 
-    expect(gridInsertion).toBeGreaterThan(-1);
-    expect(gridInsertion).toBeLessThan(packageLoop);
-    expect(sidebarCard).toBeGreaterThan(-1);
-    expect(sidebarCard).toBeLessThan(assetStoreSale);
-    expect(source).not.toContain("isKieCampaignActive");
-    expect(source).toContain(
-      '<KieAffiliateAd variant="grid" :style="style" :href="KIE_AFFILIATE_URLS.grid" />',
-    );
+    expect(source).not.toContain("KieAffiliateAd");
+    expect(source).not.toContain("KIE_AFFILIATE_URLS");
+    expect(source).not.toContain('type: "kie"');
   });
 
   it("shows the detail card only when the package has the ai topic", () => {
@@ -77,9 +62,7 @@ describe("KIE affiliate placement", () => {
         ),
       ),
     ).toBe(true);
-    expect(source).toContain(
-      'rel="sponsored nofollow noopener"',
-    );
+    expect(source).toContain('rel="sponsored nofollow noopener"');
     expect(source).toContain('target="_blank"');
     expect(source).not.toContain("?ref=");
   });
