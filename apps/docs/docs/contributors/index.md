@@ -22,8 +22,10 @@ sponsors:
 backers:
 - text: Vatsal Ambastha
   githubUser: adrenak
+  expires: 2026-08-31
 - text: Mike Wuetherick
   githubUser: gekidoslair
+  expires: 2026-11-30
 - text: Andreas Atteneder
   githubUser: atteneder
 - text: 僵尸浩
@@ -65,10 +67,16 @@ backers:
   expires: 2022-04-30
 - text: Dima Dukhnich
   githubUser: dimmduh
-  expires: 2022-02-31
+  expires: 2022-02-28
 - text: Paul
   githubUser: runette
-  expires: 2026-02-31
+  expires: 2025-04-30
+- text: Christophe Sauveur
+  githubUser: chsxf
+- text: Ilia Petrov-Komotskii
+  githubUser: ManeFunction
+- text: Wei-Fan Chen
+  githubUser: taco-chen
 ---
 # Contributors
 
