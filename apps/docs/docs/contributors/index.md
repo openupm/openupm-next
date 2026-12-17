@@ -71,11 +71,13 @@ backers:
 - text: Paul
   githubUser: runette
   expires: 2025-04-30
+miniBackers:
 - text: Christophe Sauveur
   githubUser: chsxf
-miniBackers:
-- Ilia Petrov-Komotskii
-- Wei-Fan Chen
+- text: Ilia Petrov-Komotskii
+  githubUser: ManeFunction
+- text: Wei-Fan Chen
+  githubUser: taco-chen
 ---
 # Contributors
 
