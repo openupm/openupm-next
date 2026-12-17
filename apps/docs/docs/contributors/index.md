@@ -16,8 +16,8 @@ sponsors:
 - text: Deploys by Netlify
   slug: netlify
   url: https://www.netlify.com/
-  image: https://www.netlify.com/img/global/badges/netlify-dark.svg
-  width: 114
+  image: https://www.netlify.com/assets/badges/netlify-badge-dark.svg
+  width: 210
   height: 50
 backers:
 - text: Vatsal Ambastha
