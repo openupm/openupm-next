@@ -73,10 +73,9 @@ backers:
   expires: 2025-04-30
 - text: Christophe Sauveur
   githubUser: chsxf
-- text: Ilia Petrov-Komotskii
-  githubUser: ManeFunction
-- text: Wei-Fan Chen
-  githubUser: taco-chen
+miniBackers:
+- Ilia Petrov-Komotskii
+- Wei-Fan Chen
 ---
 # Contributors
 
@@ -91,6 +90,10 @@ A heartfelt thank you to all our contributors! 🌟 If you'd like to be honored 
 ## Backers
 
 <GitHubUserList :items="$page.frontmatter.backers" />
+
+## Mini Backers
+
+<MiniBackerList :items="$page.frontmatter.miniBackers" />
 
 ## Top 100 Package Hunters
 
