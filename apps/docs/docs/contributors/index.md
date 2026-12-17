@@ -47,6 +47,7 @@ backers:
   expires: 2020-09-01
 - text: Gleb Skibitsky
   githubUser: skibitsky
+  expires: 2026-12-31
 - text: Alex Sh
   githubUser: Hermesiss
   expires: 2022-03-31
