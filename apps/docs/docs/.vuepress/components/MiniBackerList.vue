@@ -1,7 +1,12 @@
 <script setup lang="ts">
+interface MiniBacker {
+  text: string;
+  githubUser: string;
+}
+
 const props = defineProps({
   items: {
-    type: Array<string>,
+    type: Array<MiniBacker>,
     default: () => [],
   },
 });
@@ -10,11 +15,16 @@ const props = defineProps({
 <template>
   <ul class="mini-backer-list">
     <li
-      v-for="(name, index) in props.items"
+      v-for="(backer, index) in props.items"
       :key="index"
       class="mini-backer-item"
     >
-      {{ name }}
+      <a
+        class="no-external-link-icon"
+        :href="`https://github.com/${backer.githubUser}`"
+        rel="noopener noreferrer"
+        >{{ backer.text }}</a
+      >
     </li>
   </ul>
 </template>
@@ -29,7 +39,6 @@ const props = defineProps({
 .mini-backer-item {
   display: inline-block;
   margin: 0 1rem 0.4rem 0;
-  color: var(--c-text);
   font-weight: 500;
 }
 </style>
